@@ -1,0 +1,1787 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Sora:wght@300;400;500;600&display=swap');
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --red: #E24B4A; --red-light: #FCEBEB; --red-dark: #791F1F;
+  --amber: #BA7517; --amber-light: #FAEEDA; --amber-dark: #633806;
+  --teal: #1D9E75; --teal-light: #E1F5EE; --teal-dark: #085041;
+  --blue: #378ADD; --blue-light: #E6F1FB; --blue-dark: #0C447C;
+  --purple: #7F77DD; --purple-light: #EEEDFE; --purple-dark: #3C3489;
+  --coral: #D85A30; --coral-light: #FAECE7; --coral-dark: #712B13;
+  --green: #639922; --green-light: #EAF3DE; --green-dark: #27500A;
+  --gray: #888780; --gray-light: #F1EFE8; --gray-dark: #444441;
+}
+
+body {
+  font-family: 'Sora', sans-serif;
+  background: var(--color-background-tertiary, #f5f4f0);
+  color: var(--color-text-primary);
+  min-height: 100vh;
+}
+
+.app { max-width: 720px; margin: 0 auto; padding: 1rem; }
+
+.header {
+  text-align: center;
+  padding: 1.5rem 0 1rem;
+  border-bottom: 0.5px solid var(--color-border-tertiary);
+  margin-bottom: 1.5rem;
+}
+.header-badge {
+  display: inline-block;
+  background: var(--red-light);
+  color: var(--red-dark);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 20px;
+  margin-bottom: 8px;
+  font-family: 'IBM Plex Mono', monospace;
+}
+.header h1 {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  line-height: 1.3;
+}
+.header p { font-size: 13px; color: var(--color-text-secondary); margin-top: 4px; }
+
+.stats-bar {
+  display: flex; gap: 8px; margin-bottom: 1.5rem;
+}
+.stat-chip {
+  flex: 1;
+  background: var(--color-background-primary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-md, 8px);
+  padding: 10px 12px;
+  text-align: center;
+}
+.stat-chip .num {
+  font-size: 18px; font-weight: 600; font-family: 'IBM Plex Mono', monospace;
+  color: var(--color-text-primary);
+}
+.stat-chip .lbl { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+
+.nav-tabs {
+  display: flex; gap: 6px; margin-bottom: 1.5rem;
+  background: var(--color-background-secondary);
+  padding: 4px;
+  border-radius: var(--border-radius-lg, 12px);
+  border: 0.5px solid var(--color-border-tertiary);
+}
+.nav-tab {
+  flex: 1; padding: 8px 6px; border: none; background: transparent;
+  border-radius: 9px; cursor: pointer; font-size: 12px; font-weight: 500;
+  color: var(--color-text-secondary); transition: all 0.15s;
+  font-family: 'Sora', sans-serif;
+}
+.nav-tab.active {
+  background: var(--color-background-primary);
+  color: var(--color-text-primary);
+  border: 0.5px solid var(--color-border-tertiary);
+}
+
+.screen { display: none; }
+.screen.active { display: block; }
+
+.topic-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+
+.topic-card {
+  background: var(--color-background-primary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-lg, 12px);
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex; align-items: center; gap: 10px;
+  position: relative; overflow: hidden;
+}
+.topic-card:hover { border-color: var(--color-border-secondary); transform: translateY(-1px); }
+.topic-card:active { transform: scale(0.98); }
+
+.topic-icon {
+  width: 38px; height: 38px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+.topic-info { flex: 1; min-width: 0; }
+.topic-name { font-size: 13px; font-weight: 500; line-height: 1.3; }
+.topic-sub { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+.topic-progress {
+  font-size: 10px; font-family: 'IBM Plex Mono', monospace;
+  padding: 2px 7px; border-radius: 20px; flex-shrink: 0;
+}
+
+.case-header {
+  background: var(--color-background-primary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-lg, 12px);
+  padding: 14px 16px;
+  margin-bottom: 1rem;
+  display: flex; align-items: center; gap: 12px;
+}
+.case-icon-big { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+.case-title-block { flex: 1; }
+.case-title-block h2 { font-size: 15px; font-weight: 600; }
+.case-title-block p { font-size: 12px; color: var(--color-text-secondary); margin-top: 3px; }
+
+.case-tabs { display: flex; gap: 4px; margin-bottom: 1rem; }
+.case-tab {
+  padding: 6px 12px; border: 0.5px solid var(--color-border-tertiary);
+  border-radius: 20px; background: transparent; cursor: pointer;
+  font-size: 12px; font-weight: 500; color: var(--color-text-secondary);
+  font-family: 'Sora', sans-serif; transition: all 0.15s;
+}
+.case-tab.active {
+  background: var(--color-background-primary);
+  color: var(--color-text-primary);
+  border-color: var(--color-border-primary);
+}
+
+.case-card {
+  background: var(--color-background-primary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-lg, 12px);
+  padding: 16px;
+  margin-bottom: 10px;
+}
+
+.vignette-badge {
+  font-size: 10px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.1em; font-family: 'IBM Plex Mono', monospace;
+  padding: 3px 8px; border-radius: 20px; display: inline-block; margin-bottom: 8px;
+}
+.vignette-text {
+  font-size: 14px; line-height: 1.7; color: var(--color-text-primary);
+  margin-bottom: 12px;
+}
+.vitals-row {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;
+}
+.vital-chip {
+  font-size: 12px; font-family: 'IBM Plex Mono', monospace;
+  padding: 4px 10px; border-radius: 20px;
+  background: var(--color-background-secondary);
+  border: 0.5px solid var(--color-border-tertiary);
+  color: var(--color-text-secondary);
+}
+.vital-chip.alert {
+  background: var(--red-light); color: var(--red-dark);
+  border-color: transparent;
+}
+
+.questions-section { margin-top: 12px; }
+.question-item { margin-bottom: 10px; }
+.question-text {
+  font-size: 13px; font-weight: 500; color: var(--color-text-primary);
+  margin-bottom: 6px; display: flex; align-items: flex-start; gap: 8px;
+}
+.q-num {
+  font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+  background: var(--gray-light); color: var(--gray-dark);
+  padding: 2px 7px; border-radius: 20px; flex-shrink: 0; margin-top: 1px;
+}
+.answer-box {
+  background: var(--color-background-secondary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-md, 8px);
+  padding: 10px 12px; display: none;
+}
+.answer-box.show { display: block; }
+.answer-box p { font-size: 13px; line-height: 1.65; color: var(--color-text-primary); }
+.answer-box .key-point {
+  display: flex; align-items: flex-start; gap: 8px;
+  font-size: 13px; line-height: 1.65; margin-bottom: 4px;
+}
+.answer-box .key-point:last-child { margin-bottom: 0; }
+.dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 6px; }
+
+.reveal-btn {
+  font-size: 12px; padding: 5px 12px; border-radius: 20px;
+  border: 0.5px solid var(--color-border-tertiary);
+  background: transparent; cursor: pointer; color: var(--color-text-secondary);
+  font-family: 'Sora', sans-serif; transition: all 0.15s;
+}
+.reveal-btn:hover { background: var(--color-background-secondary); }
+.reveal-btn.revealed { background: var(--green-light); color: var(--green-dark); border-color: transparent; }
+
+.back-btn {
+  display: flex; align-items: center; gap: 6px;
+  background: transparent; border: none; cursor: pointer;
+  font-size: 13px; color: var(--color-text-secondary);
+  font-family: 'Sora', sans-serif; padding: 0 0 12px 0;
+  transition: color 0.15s;
+}
+.back-btn:hover { color: var(--color-text-primary); }
+
+.divider { height: 0.5px; background: var(--color-border-tertiary); margin: 12px 0; }
+
+.section-label {
+  font-size: 11px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.1em; color: var(--color-text-secondary);
+  font-family: 'IBM Plex Mono', monospace; margin-bottom: 8px;
+}
+
+.exam-card {
+  background: var(--color-background-primary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-lg, 12px);
+  padding: 16px;
+  margin-bottom: 10px;
+}
+.exam-q { font-size: 14px; line-height: 1.6; margin-bottom: 12px; }
+.option-btn {
+  width: 100%; text-align: left; padding: 10px 12px;
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-md, 8px);
+  background: var(--color-background-secondary);
+  margin-bottom: 6px; cursor: pointer; font-size: 13px;
+  font-family: 'Sora', sans-serif; color: var(--color-text-primary);
+  transition: all 0.15s; display: flex; align-items: center; gap: 8px;
+}
+.option-btn:hover:not(:disabled) { border-color: var(--blue); }
+.option-btn.correct { background: var(--green-light); border-color: var(--green); color: var(--green-dark); }
+.option-btn.wrong { background: var(--red-light); border-color: var(--red); color: var(--red-dark); }
+.option-btn:disabled { cursor: default; }
+.option-letter {
+  font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--color-background-primary);
+  border: 0.5px solid var(--color-border-tertiary);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.feedback-box {
+  margin-top: 10px; padding: 10px 12px;
+  border-radius: var(--border-radius-md, 8px);
+  font-size: 13px; line-height: 1.6; display: none;
+}
+.feedback-box.show { display: block; }
+.feedback-box.correct { background: var(--green-light); color: var(--green-dark); }
+.feedback-box.wrong { background: var(--red-light); color: var(--red-dark); }
+
+.progress-ring { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; }
+.progress-bar-wrap {
+  flex: 1; height: 6px; background: var(--color-background-secondary);
+  border-radius: 3px; overflow: hidden;
+  border: 0.5px solid var(--color-border-tertiary);
+}
+.progress-bar-fill { height: 100%; border-radius: 3px; transition: width 0.3s; }
+.progress-label { font-size: 11px; font-family: 'IBM Plex Mono', monospace; color: var(--color-text-secondary); min-width: 40px; text-align: right; }
+</style>
+
+<div class="app">
+  <h2 class="sr-only">App de estudos OSCE — Urgência e Emergência com casos clínicos interativos</h2>
+
+  <div class="header">
+    <div class="header-badge">OSCE • Urgência & Emergência</div>
+    <h1>Simulador de Casos Clínicos</h1>
+    <p>14 temas · 42 casos · Questões discursivas e objetivas</p>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-chip">
+      <div class="num" id="stat-done">0</div>
+      <div class="lbl">casos vistos</div>
+    </div>
+    <div class="stat-chip">
+      <div class="num" id="stat-correct">0</div>
+      <div class="lbl">acertos quiz</div>
+    </div>
+    <div class="stat-chip">
+      <div class="num" id="stat-total">42</div>
+      <div class="lbl">total casos</div>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchTab('topics')">Temas</button>
+    <button class="nav-tab" onclick="switchTab('quiz')">Quiz Rápido</button>
+  </div>
+
+  <div id="screen-topics" class="screen active"></div>
+  <div id="screen-quiz" class="screen"></div>
+  <div id="screen-cases" class="screen"></div>
+</div>
+
+<script>
+const TOPICS = [
+  { id:'pcr', name:'PCR / RCP', icon:'🫀', color:'red', sub:'Suporte Avançado de Vida' },
+  { id:'choque-hipo', name:'Choque Hipovolêmico', icon:'🩸', color:'coral', sub:'Reposição volêmica' },
+  { id:'choque-sep', name:'Choque Séptico', icon:'🦠', color:'amber', sub:'Sepse grave' },
+  { id:'iot', name:'IOT', icon:'🫁', color:'blue', sub:'Via aérea avançada' },
+  { id:'vd-sca', name:'Infarto VD / SCA', icon:'❤️', color:'red', sub:'Síndrome coronariana' },
+  { id:'politrauma', name:'Politrauma / ABCDE', icon:'🚑', color:'coral', sub:'Avaliação primária' },
+  { id:'anafilaxia', name:'Anafilaxia', icon:'⚠️', color:'amber', sub:'Hipersensibilidade grave' },
+  { id:'convulsao', name:'Crise Convulsiva', icon:'⚡', color:'purple', sub:'Status epilepticus' },
+  { id:'avc', name:'AVC', icon:'🧠', color:'blue', sub:'Acidente vascular cerebral' },
+  { id:'cad', name:'Cetoacidose Diabética', icon:'💉', color:'teal', sub:'Emergência metabólica' },
+  { id:'ira', name:'Insuf. Respiratória Aguda', icon:'💨', color:'blue', sub:'IRA / SDRA' },
+  { id:'cefaleia', name:'Cefaleia na Emergência', icon:'🤕', color:'purple', sub:'Diagnóstico diferencial' },
+  { id:'abdome', name:'Abdome Agudo', icon:'🔍', color:'amber', sub:'Cirurgia de urgência' },
+  { id:'intox', name:'Intoxicações', icon:'☠️', color:'teal', sub:'Toxicologia clínica' },
+];
+
+const colorMap = {
+  red: { bg:'var(--red-light)', txt:'var(--red-dark)', dot:'#E24B4A' },
+  coral: { bg:'var(--coral-light)', txt:'var(--coral-dark)', dot:'#D85A30' },
+  amber: { bg:'var(--amber-light)', txt:'var(--amber-dark)', dot:'#BA7517' },
+  blue: { bg:'var(--blue-light)', txt:'var(--blue-dark)', dot:'#378ADD' },
+  purple: { bg:'var(--purple-light)', txt:'var(--purple-dark)', dot:'#7F77DD' },
+  teal: { bg:'var(--teal-light)', txt:'var(--teal-dark)', dot:'#1D9E75' },
+  green: { bg:'var(--green-light)', txt:'var(--green-dark)', dot:'#639922' },
+};
+
+const CASES = {
+  pcr: {
+    color: 'red',
+    cases: [
+      {
+        title: 'Caso 1 — Parada em FV',
+        badge: 'Fibrilação Ventricular',
+        vignette: 'Homem, 58 anos, com dor torácica há 20 minutos evolui com perda de consciência súbita na sala de espera da UPA. Funcionário aciona time de resposta rápida. Ao chegar: paciente irresponsivo, apneia, sem pulso carotídeo.',
+        vitals: ['PA: indetectável','FC: ausente','SpO₂: indetectável','Glasgow: 3'],
+        alertVitals: [0,1,2,3],
+        questions: [
+          { q:'Qual é a primeira conduta imediata nessa situação?', a: [
+            'Chamar por ajuda e acionar o código azul/SAMU',
+            'Confirmar ausência de pulso central (carotídeo) em até 10 segundos',
+            'Iniciar RCP imediatamente: 30 compressões : 2 ventilações a 100–120/min, profundidade 5–6 cm',
+            'Solicitar desfibrilador — tempo para DEA é crítico'
+          ]},
+          { q:'O monitor mostra FV. Qual a sequência de manejo?', a: [
+            'Desfibrilação imediata: 200 J (bifásico) ou 360 J (monofásico)',
+            'Retomar RCP por 2 minutos imediatamente após o choque sem checar ritmo',
+            'Acesso venoso + adrenalina 1 mg IV a cada 3–5 min',
+            'Amiodarona 300 mg IV se FV refratária após 3 choques'
+          ]},
+          { q:'Após 15 min de RCP bem conduzida sem reversão, quais causas reversíveis devem ser investigadas (Hs e Ts)?', a: [
+            'Hipóxia → ventilar adequadamente',
+            'Hipovolemia → infundir cristaloide',
+            'Hipotermia, Hipo/Hipercalemia, H⁺ (acidose)',
+            'Tamponamento cardíaco, Trombose (coronariana/pulmonar), Pneumotórax hipertensivo, Tóxicos'
+          ]},
+        ]
+      },
+      {
+        title: 'Caso 2 — AESP pós-intubação',
+        badge: 'Atividade Elétrica Sem Pulso',
+        vignette: 'Mulher, 42 anos, internada por sepse pulmonar grave, intubada há 3 horas. Enfermagem constata queda abrupta da SpO₂, ausência de pulso e monitor com complexos QRS estreitos a 50 bpm.',
+        vitals: ['PA: indetectável','FC: 50 bpm (elétrica)','SpO₂: 45%','EtCO₂: 8 mmHg'],
+        alertVitals: [0,2,3],
+        questions: [
+          { q:'O diagnóstico é AESP. Qual é a principal causa a excluir PRIMEIRO nesse contexto?', a: [
+            'Pneumotórax hipertensivo (pós-IOT, ventilação com pressão positiva)',
+            'Exame: ausência de expansão hemitórax, hipertimpanismo, desvio de traqueia',
+            'Conduta imediata: punção de alívio 2º EIC linha hemiclavicular, antes mesmo da imagem'
+          ]},
+          { q:'Como é feita a conduta farmacológica durante AESP?', a: [
+            'Adrenalina 1 mg IV/IO a cada 3–5 minutos — única droga indicada',
+            'NÃO há indicação de amiodarona ou atropina para AESP',
+            'Corrigir causa de base em paralelo à RCP',
+            'Checar ritmo a cada 2 min; NÃO desfibrilar AESP (não é ritmo chocável)'
+          ]},
+          { q:'EtCO₂ é útil no monitoramento da RCP. Como interpretar?', a: [
+            'EtCO₂ < 10 mmHg após 20 min de RCP → prognóstico desfavorável',
+            'Aumento súbito do EtCO₂ → provável RCE (retorno da circulação espontânea)',
+            'EtCO₂ reflete débito cardíaco das compressões — guia qualidade da RCP',
+            'Meta durante RCP: EtCO₂ > 20 mmHg indica compressões adequadas'
+          ]},
+        ]
+      },
+      {
+        title: 'Caso 3 — Assistolia',
+        badge: 'Ritmo Não Chocável',
+        vignette: 'Idoso, 80 anos, trazido pelo SAMU após colapso domiciliar. Sem RCP por leigos. Tempo de colapso estimado: 15 min. Monitor exibe linha isoelétrica. Pupilas midriáticas e fixas.',
+        vitals: ['RCP em andamento','Assistolia no monitor','Tempo PCR: ~15 min','EtCO₂: 5 mmHg'],
+        alertVitals: [1,2,3],
+        questions: [
+          { q:'Qual é o manejo da assistolia?', a: [
+            'Confirmar em 2 derivações — afastar cabo solto ou artefato',
+            'RCP de alta qualidade + adrenalina 1 mg IV a cada 3–5 min',
+            'NÃO desfibrilar assistolia — não é ritmo chocável',
+            'Investigar e corrigir causas reversíveis (Hs e Ts)'
+          ]},
+          { q:'Quais fatores orientam a decisão de suspender a RCP?', a: [
+            'Ausência de causa reversível identificável',
+            'EtCO₂ persistente < 10 mmHg após 20 min de manobras adequadas',
+            'Tempo de colapso sem RCP prolongado (> 10–15 min sem causa reversível)',
+            'Decisão compartilhada com equipe, conforme protocolos institucionais e vontades do paciente'
+          ]},
+          { q:'Quais cuidados pós-PCR (síndrome pós-parada) são prioritários se houver RCE?', a: [
+            'Controle de temperatura alvo: 32–36°C por 24 h (evitar febre)',
+            'Hemodinâmica: PAS > 90 mmHg, PAM > 65 mmHg — usar vasopressores se necessário',
+            'SpO₂ 94–98%; PaCO₂ 35–45 mmHg — evitar hipo/hiperoxia',
+            'Coronariografia de urgência se suspeita de SCA como causa da PCR'
+          ]},
+        ]
+      }
+    ]
+  },
+  'choque-hipo': {
+    color: 'coral',
+    cases: [
+      {
+        title: 'Caso 1 — Trauma abdominal',
+        badge: 'Choque Hemorrágico Grau III',
+        vignette: 'Homem, 27 anos, vítima de colisão automobilística. Chega ao pronto-socorro com abdome rígido, sangue na cavidade peritoneal ao FAST. Apresenta-se agitado, pele fria e úmida.',
+        vitals: ['PA: 80×50 mmHg','FC: 138 bpm','FR: 28 irpm','Glasgow: 13'],
+        alertVitals: [0,1,2],
+        questions: [
+          { q:'Classifique o choque e descreva os achados esperados para cada grau.', a: [
+            'Grau I: < 15% (até 750 mL) — FC normal, PA normal, ansiedade leve',
+            'Grau II: 15–30% — taquicardia, PA ainda compensada, ansiedade',
+            'Grau III: 30–40% (1500–2000 mL) — taquicardia > 120, hipotensão, confusão',
+            'Grau IV: > 40% — colapso, anúria, rebaixamento — mortal sem intervenção imediata'
+          ]},
+          { q:'Qual é a conduta inicial em A–B–C para controle da hemorragia?', a: [
+            'Airway: proteger via aérea; C-spine se trauma',
+            'Breathing: oxigênio a 15 L/min máscara não reinalante',
+            'Circulation: 2 acessos venosos periféricos calibrosos (≥ 14G), coleta de amostras',
+            'Reposição: SF 0,9% ou RL 1–2 L em bolus → se sem resposta → hemotransfusão (protocolo 1:1:1); controle cirúrgico urgente'
+          ]},
+          { q:'O FAST mostrou líquido livre em grande quantidade. Qual a decisão cirúrgica?', a: [
+            'Laparotomia exploradora de urgência — controle do sangramento',
+            'Damage control surgery: hemostasia → temporização → reconstrução definitiva',
+            'Não retardar cirurgia para exames complementares em instabilidade hemodinâmica',
+            'Transfusão maciça em paralelo: concentrado de hemácias + plasma + plaquetas 1:1:1'
+          ]},
+        ]
+      },
+      {
+        title: 'Caso 2 — Hemorragia Digestiva Alta',
+        badge: 'HDA por Úlcera Péptica',
+        vignette: 'Mulher, 65 anos, hipertensa, usuária crônica de AAS e ibuprofeno. Dá entrada com hematêmese volumosa e melena. Relata tontura intensa ao se levantar.',
+        vitals: ['PA: 88×60 mmHg','FC: 125 bpm','Hb: 6,2 g/dL','Hematócrito: 19%'],
+        alertVitals: [0,1,2,3],
+        questions: [
+          { q:'Quais são as medidas iniciais de ressuscitação?', a: [
+            'Acesso venoso calibroso + tipagem + prova cruzada urgente',
+            'Infusão de cristaloides até sangue disponível; transfusão se Hb < 7 g/dL ou instabilidade',
+            'IBP endovenoso: omeprazol 80 mg EV bolus → 8 mg/h em bomba',
+            'Proteção de via aérea se hematêmese volumosa e rebaixamento (IOT se necessário)'
+          ]},
+          { q:'Qual escore estratifica risco e orienta endoscopia de urgência?', a: [
+            'Escore de Glasgow-Blatchford: avalia Hb, ureia, PA sistólica, FC, melena, síncope, comorbidades',
+            'Escore de Rockall: pós-endoscopia — avalia ressangramento e mortalidade',
+            'Alto risco → endoscopia em até 12 h; sinais de choque → menos de 12 h',
+            'Critérios de internação em UTI se Rockall ≥ 5 ou instabilidade persistente'
+          ]},
+          { q:'Na endoscopia, encontra-se úlcera com vaso visível (Forrest Ia). Qual a conduta endoscópica?', a: [
+            'Hemostasia endoscópica: injeção de adrenalina 1:10.000 + terapia térmica ou clipagem',
+            'Forrest Ia (sangramento ativo em jato) = alto risco de ressangramento sem tratamento',
+            'IBP por 72 h EV após hemostasia → transição oral por 4–8 semanas',
+            'Investigar e erradicar H. pylori; suspender AINEs'
+          ]},
+        ]
+      },
+      {
+        title: 'Caso 3 — Pós-operatório',
+        badge: 'Choque Hipovolêmico Cirúrgico',
+        vignette: 'Paciente de 55 anos, no 2º PO de colectomia parcial. Enfermagem informa saída de 300 mL/h em dreno abdominal (conteúdo sanguinolento), queda do nível de consciência e hipotensão progressiva.',
+        vitals: ['PA: 75×40 mmHg','FC: 148 bpm','Débito urinário: 10 mL/h','Lactato: 6,2 mmol/L'],
+        alertVitals: [0,1,2,3],
+        questions: [
+          { q:'Como interpretar o lactato elevado no choque hipovolêmico?', a: [
+            'Lactato reflete hipoperfusão tecidual e metabolismo anaeróbico',
+            'Lactato > 4 mmol/L = choque descompensado com risco aumentado de óbito',
+            'Lactato em série: queda ≥ 10–20%/2 h indica resposta à ressuscitação',
+            'Meta de ressuscitação: normalização do lactato (< 2 mmol/L) em 6 h'
+          ]},
+          { q:'Quais são os critérios de resposta ao volume e como avaliá-los?', a: [
+            'Avaliação dinâmica: variação de pressão de pulso > 13% em VM = responsivo a volume',
+            'Teste de elevação passiva de pernas (PLR): aumento de DC > 10% = responsivo',
+            'Não usar PVC isolada como guia de ressuscitação',
+            'Monitorar: PA, FC, débito urinário ≥ 0,5 mL/kg/h, lactato'
+          ]},
+          { q:'A hemorragia pós-operatória persiste. Qual decisão tomar?', a: [
+            'Reoperação de urgência para controle do sangramento',
+            'Transfusão maciça em paralelo: concentrado de hemácias + plasma + plaquetas',
+            'Corrigir coagulopatia: fibrinogênio < 150 mg/dL → crioprecipitado; considerar ácido tranexâmico',
+            'Temperatura > 35°C, pH > 7,2, Ca²⁺ > 1,1 mmol/L — triângulo letal do trauma'
+          ]},
+        ]
+      }
+    ]
+  },
+  'choque-sep': {
+    color: 'amber',
+    cases: [
+      {
+        title: 'Caso 1 — Foco urinário',
+        badge: 'Sepse com Hipotensão',
+        vignette: 'Mulher, 72 anos, diabética. Trazida pela família com febre alta, confusão mental e disúria há 3 dias. Ao exame: hipotenso, taquidispneica, pele marmórea.',
+        vitals: ['PA: 82×50 mmHg','FC: 118 bpm','FR: 26 irpm','T: 39,2°C','Lactato: 3,8 mmol/L'],
+        alertVitals: [0,1,4],
+        questions: [
+          { q:'Quais critérios definem sepse e choque séptico (Sepsis-3)?', a: [
+            'Sepse: suspeita de infecção + disfunção orgânica aguda (SOFA ≥ 2 pontos)',
+            'Choque séptico: sepse + hipotensão refratária a volume + lactato > 2 mmol/L',
+            'qSOFA (triagem): FR ≥ 22, alteração mental, PAS ≤ 100 — ≥ 2 = alto risco',
+            'SIRS não é mais critério diagnóstico para sepse (Sepsis-3, 2016)'
+          ]},
+          { q:'Descreva o bundle de 1 hora da campanha Sobrevivendo à Sepse.', a: [
+            '1 — Medir lactato; repetir se > 2 mmol/L',
+            '2 — Hemoculturas (2 pares) ANTES dos antibióticos',
+            '3 — Antibiótico de amplo espectro em até 1 hora do reconhecimento',
+            '4 — Cristaloides 30 mL/kg se hipotensão ou lactato ≥ 4 mmol/L',
+            '5 — Vasopressores se PA não responder ao volume (PAM meta ≥ 65 mmHg)'
+          ]},
+          { q:'Qual vasopressor de primeira escolha e quando associar um segundo?', a: [
+            'Noradrenalina: 1ª escolha — iniciar se PAM < 65 após volume adequado',
+            'Vasopressina 0,03 U/min: 2ª linha para reduzir dose de noradrenalina',
+            'Adrenalina: alternativa se débito cardíaco comprometido (disfunção miocárdica séptica)',
+            'Dopamina: evitar — maior risco de arritmias; restrita a casos com bradicardia'
+          ]},
+        ]
+      },
+      {
+        title: 'Caso 2 — Choque séptico refratário',
+        badge: 'Disfunção Miocárdica Séptica',
+        vignette: 'Homem, 60 anos, 6 h em UTI por choque séptico de foco pulmonar. Apesar de 3 L de SF e noradrenalina 0,5 mcg/kg/min, a PAM persiste em 55 mmHg. Ecocardiograma beira-leito: FE 25%.',
+        vitals: ['PAM: 55 mmHg','FC: 122 bpm','FE: 25% (eco)','Lactato: 5,1 mmol/L','ScvO₂: 58%'],
+        alertVitals: [0,3,4],
+        questions: [
+          { q:'O que é a disfunção miocárdica séptica e como manejar?', a: [
+            'Depressão reversível da função sistólica/diastólica por mediadores inflamatórios',
+            'Adicionar inotrópico: dobutamina 2–20 mcg/kg/min para aumentar débito cardíaco',
+            'Meta: ScvO₂ ≥ 70%, PAM ≥ 65 mmHg, lactato em queda',
+            'Monitorar resposta ao volume com parâmetros dinâmicos (PLR, VPP)'
+          ]},
+          { q:'Qual o papel dos corticosteroides no choque séptico refratário?', a: [
+            'Hidrocortisona 200 mg/dia EV contínuo se choque refratário (noradrenalina ≥ 0,25 mcg/kg/min)',
+            'Indicação por possível insuficiência adrenal relativa (eixo HHA suprimido)',
+            'Fludrocortisona 50 mcg VO pode ser associada (estudo APROCCHSS)',
+            'Não dosage ACTH antes de iniciar — não aguardar resultado para tratar'
+          ]},
+          { q:'Como monitorar adequação da ressuscitação em UTI?', a: [
+            'PAM ≥ 65 mmHg, débito urinário ≥ 0,5 mL/kg/h',
+            'Normalização do lactato (queda ≥ 10%/2 h ou < 2 mmol/L em 6 h)',
+            'ScvO₂ ≥ 70% (veia cava superior)',
+            'Ultrassom pulmão: B-lines difusas = sobrecarga hídrica — guiar desmame de volume'
+          ]},
+        ]
+      },
+      {
+        title: 'Caso 3 — Sepse neonatal',
+        badge: 'Sepse Precoce Neonatal',
+        vignette: 'RN a termo, 18 horas de vida, filho de mãe com corioamnionite e febre intraparto. Apresenta letargia, hipotermia (35,8°C), recusa alimentar e gemência. Leucograma: leucócitos 3.200/mm³ com desvio à esquerda.',
+        vitals: ['T: 35,8°C','FC: 185 bpm','FR: 70 irpm','Glicemia: 38 mg/dL'],
+        alertVitals: [0,1,2,3],
+        questions: [
+          { q:'Quais são os critérios diagnósticos e fatores de risco para sepse neonatal precoce?', a: [
+            'Sepse precoce: < 72 h de vida; tardio: ≥ 72 h',
+            'Fatores de risco: bolsa rota > 18 h, corioamnionite, febre materna, SGB não rastreado',
+            'Principal agente: Streptococcus agalactiae (GBS) e E. coli',
+            'Critérios clínicos: instabilidade térmica, taqui/bradipneia, alteração neurológica, intolerância alimentar'
+          ]},
+          { q:'Qual antibioticoterapia empírica é indicada?', a: [
+            'Ampicilina + Gentamicina — esquema padrão para sepse neonatal precoce',
+            'Cobre GBS e gram-negativos (E. coli) com boa cobertura',
+            'Ampicilina 50 mg/kg/dose a cada 8–12 h + Gentamicina 4–5 mg/kg/dose a cada 24–36 h',
+            'Ajustar conforme hemocultura; rever em 48–72 h'
+          ]},
+          { q:'Além dos antibióticos, quais suportes são necessários?', a: [
+            'Glicemia: corrigir hipoglicemia com glicose EV imediata',
+            'Temperatura: incubadora ou berço aquecido — hipotermia piora prognóstico',
+            'Hemodinâmica: bolus de SF 10 mL/kg se hipoperfusão; vasopressor se refratário',
+            'Suporte ventilatório: CPAP ou IOT conforme necessidade respiratória'
+          ]},
+        ]
+      }
+    ]
+  },
+  iot: {
+    color: 'blue',
+    cases: [
+      {
+        title: 'Caso 1 — Edema de Glote',
+        badge: 'Via Aérea Difícil Antecipada',
+        vignette: 'Mulher, 35 anos, trazida com angioedema após uso de inibidor da ECA. Estridor laríngeo audível, voz anasalada. Stridor progressivo, incapaz de deglutir saliva. SpO₂ 88% em O₂ 10 L/min.',
+        vitals: ['SpO₂: 88%','FC: 130 bpm','FR: 34 irpm','estridor: presente'],
+        alertVitals: [0,2,3],
+        questions: [
+          { q:'Quais são os preditores de via aérea difícil (mnemônico LEMON)?', a: [
+            'L — Look: micrognatia, macroglossia, obesidade, trauma facial',
+            'E — Evaluate: distância incisal ≥ 3 dedos, mento-tireóideo ≥ 2 dedos, mento-hioideo ≥ 1 dedo',
+            'M — Mallampati: classe III-IV pior visualização',
+            'O — Obstruction/O — Obesity: qualquer obstrução (angioedema, abscesso, tumor)',
+            'N — Neck mobility: rigidez cervical, colar, artrite'
+          ]},
+          { q:'Qual é a abordagem para esta via aérea difícil antecipada?', a: [
+            'Chamar ajuda e preparar carro de via aérea difícil ANTES de tentar IOT',
+            'Pré-oxigenação máxima: máscara não reinalante + posição adequada',
+            'Primeira escolha: laringoscopia com videolaringoscópio se disponível',
+            'Plano B: dispositivo supraglótico (Máscara laríngea); Plano C: cricotireoidostomia cirúrgica'
+          ]},
+          { q:'Como realizar a sequência rápida de intubação (SRI) neste contexto?', a: [
+            'Pré-oxigenação: FiO₂ 100% por 3–5 min (máscara NR ou VNI)',
+            'Pré-medicação: fentanil 1–3 mcg/kg EV para atenuar resposta hemodinâmica',
+            'Indução: ketamina 1–2 mg/kg EV (broncodilatador, mantém reflexos)',
+            'Bloqueador neuromuscular: succinilcolina 1–1,5 mg/kg EV (ação em 45–60 seg)',
+            'Confirmar posição: capnografia + radiografia; fixar tubo'
+          ]},
+        ]
+      },
+      {
+        title: 'Caso 2 — TCE Grave',
+        badge: 'IOT no Trauma Cranioencefálico',
+        vignette: 'Homem, 28 anos, TCE grave após acidente de moto. Glasgow 7 (A2V2M3). Respiração irregular, SpO₂ 84%, midríase unilateral à direita.',
+        vitals: ['Glasgow: 7','SpO₂: 84%','PA: 100×70 mmHg','FC: 95 bpm'],
+        alertVitals: [1],
+        questions: [
+          { q:'Quais são as indicações de IOT no TCE?', a: [
+            'Glasgow ≤ 8 — principal indicação',
+            'Incapacidade de proteger via aérea (sem reflexo de tosse/deglutição)',
+            'Hipoxemia refratária (SpO₂ < 90% apesar de O₂)',
+            'Hiperventilação para PCO₂ 30–35 mmHg SE sinais de herniação transtentorial iminente'
+          ]},
+          { q:'Quais cuidados específicos durante IOT no TCE para evitar dano secundário?', a: [
+            'Proteger coluna cervical: estabilização manual em linha durante laringoscopia',
+            'Manter PA: evitar hipotensão (PAS < 90 → pior prognóstico); usar ketamina/etomidato',
+            'Lidocaína EV 1,5 mg/kg 3 min antes pode atenuar aumento de PIC',
+            'Após IOT: SpO₂ 95–100%, PaCO₂ 35–40 mmHg; evitar hiper/hipóxia e hiper/hipocapnia'
+          ]},
+          { q:'A midríase unilateral sugeriu herniação transtentorial. Qual manejo de urgência?', a: [
+            'Hiperventilação temporária: PCO₂ alvo 30–35 mmHg (vasoconstricção → ↓PIC) — medida ponte',
+            'Manitol 20%: 0,25–1 g/kg EV em 15–20 min OU SF hipertônico 3% 150–250 mL',
+            'Cabeceira 30° (se PA adequada)',
+            'Neurocirurgia de urgência para avaliação — hematoma epidural/subdural = cirurgia imediata'
+          ]},
+        ]
+      },
+      {
+        title: 'Caso 3 — Status Asmático',
+        badge: 'Asma Quase Fatal',
+        vignette: 'Jovem, 22 anos, asmático grave, chega em extrema angústia. Não consegue falar frases completas. Uso intenso de musculatura acessória. SpO₂ 82% em ar ambiente. Murmúrio vesicular muito reduzido bilateralmente.',
+        vitals: ['SpO₂: 82%','FC: 142 bpm','FR: 40 irpm','PFE: < 33%'],
+        alertVitals: [0,1,2,3],
+        questions: [
+          { q:'Quais são os critérios de gravidade do status asmático que indicam IOT?', a: [
+            'Fadiga muscular com incapacidade de manter ventilação',
+            'Rebaixamento do nível de consciência',
+            'Hipercapnia progressiva (PCO₂ > 45 com acidose) apesar de tratamento máximo',
+            'SpO₂ < 90% com FiO₂ máxima, ou apneia iminente'
+          ]},
+          { q:'Antes da IOT, quais medidas devem ser tentadas?', a: [
+            'Beta-2 agonista inalatório contínuo: salbutamol 5 mg nebulizado a cada 20 min × 3',
+            'Anticolinérgico: brometo de ipratrópio 0,5 mg nebulizado',
+            'Corticoide EV: metilprednisolona 1–2 mg/kg (efeito em 4–6 h)',
+            'Sulfato de magnésio 2 g EV em 20 min — broncodilatador adjuvante',
+            'VNI como ponte se cooperativo (BiPAP); heliox se disponível'
+          ]},
+          { q:'Na IOT do asmático grave, quais ajustes ventilatórios são críticos para evitar hiperinsuflação dinâmica?', a: [
+            'Volume corrente baixo: 6–8 mL/kg — evitar barotrauma',
+            'FR baixa: 10–14 irpm — tempo expiratório longo (razão I:E 1:3 ou 1:4)',
+            'PEEP baixa: 0–5 cmH₂O — paciente com air-trapping não tolera PEEP alta',
+            'Hipercapnia permissiva: PCO₂ até 50–60 mmHg aceitável para evitar pressões altas'
+          ]},
+        ]
+      }
+    ]
+  },
+  'vd-sca': {
+    color: 'red',
+    cases: [
+      {
+        title: 'Caso 1 — IAM de VD',
+        badge: 'Infarto de Ventrículo Direito',
+        vignette: 'Homem, 68 anos, com dor torácica retroesternal há 2 h e sinais de baixo débito. ECG mostra supradesnivelamento em V1, V3R e V4R. PA 85×55 mmHg.',
+        vitals: ['PA: 85×55 mmHg','FC: 95 bpm','ST ↑ V3R-V4R','Ausência de congestão'],
+        alertVitals: [0],
+        questions: [
+          { q:'Como confirmar o IAM de VD e qual derivação é mais sensível?', a: [
+            'ECG em precordiais direitas: V3R e V4R são obrigatórias no IAM inferior',
+            'Supradesnivelamento de ST ≥ 1 mm em V4R = altamente específico para IAM de VD',
+            'Contexto: associado ao IAM inferior (CDA → artéria marginal do VD)',
+            'Ecocardiograma: dilatação de VD + hipomotilidade confirmam diagnóstico'
+          ]},
+          { q:'Qual é a "tríade" clássica do IAM de VD e como manejar a hipotensão?', a: [
+            'Tríade de Kussmaul: hipotensão + turgência jugular + ausência de crepitações pulmonares',
+            'VD infartado depende de pré-carga — expansão de volume: 500 mL SF em 15–30 min',
+            'CONTRAINDICADO: nitratos, diuréticos, morfina — reduzem pré-carga e pioram o quadro',
+            'Se refratário ao volume: dobutamina para suporte inotrópico de VD'
+          ]},
+          { q:'Qual é a estratégia de reperfusão e metas de tempo?', a: [
+            'ICP primária (angioplastia): preferencial — door-to-balloon ≤ 90 min',
+            'Fibrinólise se ICP indisponível em ≤ 120 min do diagnóstico — porta-agulha ≤ 30 min',
+            'Abrir DA proximal restaura fluxo ao VD via colaterais e artéria do cone',
+            'Antiplaquetários duplos: AAS 300 mg + ticagrelor 180 mg (ou clopidogrel 600 mg)'
+          ]},
+        ]
+      },
+      {
+        title: 'Caso 2 — IAMSSST',
+        badge: 'IAM Sem Supradesnível de ST',
+        vignette: 'Mulher, 58 anos, diabética e hipertensa, dor em aperto em mandíbula e epigástrio há 4 h, irradiando para braço esquerdo. ECG com infradesnivelamento em V4–V6. Troponina I: 2,4 ng/mL.',
+        vitals: ['PA: 145×90 mmHg','FC: 92 bpm','ST ↓ V4-V6','Troponina I: 2,4 ng/mL'],
+        alertVitals: [2,3],
+        questions: [
+          { q:'Como estratificar o risco do IAMSSST para definir urgência da cateterização?', a: [
+            'Escore GRACE: estima mortalidade intra-hospitalar e em 6 meses',
+            'Alto risco (GRACE > 140): cateterização em até 24 h',
+            'Instabilidade hemodinâmica, angina refratária, arritmia grave: cateterização imediata (< 2 h)',
+            'Baixo risco: cateterização eletiva em até 72 h ou teste funcional'
+          ]},
+          { q:'Quais medicamentos devem ser iniciados na emergência?', a: [
+            'AAS 300 mg + inibidor P2Y12 (ticagrelor 180 mg OU clopidogrel 300 mg)',
+            'Anticoagulação: heparina não fracionada EV ou enoxaparina SC',
+            'Beta-bloqueador se sem contraindicação (FC > 60, sem broncoespasmo/IC aguda)',
+            'Nitrato SL para dor se PA > 90 mmHg; morfina somente se dor refratária (com cautela)'
+          ]},
+          { q:'A paciente está sob beta-bloqueador e ainda com dor. A dor torácica diabética pode ter características atípicas — quais?', a: [
+            'Apresentação atípica mais comum em mulheres, idosos e diabéticos',
+            'Pode manifestar-se como dor epigástrica, náusea, vômito, dispneia, fadiga isolada',
+            'Ausência de dor ("isquemia silenciosa") ocorre em até 30% dos diabéticos',
+            'Importância: alto índice de suspeita — não excluir SCA por ausência de dor típica'
+          ]},
+        ]
+      },
+      {
+        title: 'Caso 3 — Angina instável',
+        badge: 'AI de Alto Risco',
+        vignette: 'Homem, 72 anos, coronariopata com stent há 3 anos. Dor típica aos mínimos esforços há 48 h, com 2 episódios em repouso. ECG sem alterações agudas. Troponinas negativas (3 dosagens).',
+        vitals: ['PA: 130×80 mmHg','FC: 78 bpm','ECG: sem alt. agudas','Troponina: negativa'],
+        alertVitals: [],
+        questions: [
+          { q:'Como diferenciar angina instável de IAMSSST se as troponinas são negativas?', a: [
+            'Angina instável (AI): sem elevação de biomarcadores — sem necrose miocárdica detectável',
+            'IAMSSST: troponinas elevadas acima do percentil 99 em pelo menos uma dosagem',
+            'AI de alto risco: angina em repouso, novo início < 2 meses, progressiva, pós-IAM',
+            'Troponina ultrassensível: protocolo 0/1 h ou 0/3 h pode detectar elevação mais precoce'
+          ]},
+          { q:'Qual é a conduta hospitalar para AI de alto risco?', a: [
+            'Internação + monitorização contínua + repouso',
+            'Dupla antiagregação: AAS + ticagrelor (ou clopidogrel)',
+            'Anticoagulação: fondaparinux (primeira escolha) ou enoxaparina',
+            'Cateterização coronariana em até 24–72 h conforme escore de risco'
+          ]},
+          { q:'O cateterismo revela estenose de 90% na DA proximal com stent pérvio em CX. Qual opção terapêutica?', a: [
+            'Revascularização percutânea (ICP) da lesão culpada: implante de stent farmacológico',
+            'Cirurgia de revascularização (CRM) se doença multiarterial com FE reduzida ou diabetes',
+            'Dupla antiagregação por 12 meses após stent + AAS indefinido',
+            'Otimizar fatores de risco: estatina de alta intensidade, controle glicêmico, PA, tabagismo'
+          ]},
+        ]
+      }
+    ]
+  },
+  politrauma: {
+    color: 'coral',
+    cases: [
+      {
+        title: 'Caso 1 — Politraumatizado',
+        badge: 'Avaliação Primária ABCDE',
+        vignette: 'Masculino, 32 anos, trazido pelo SAMU após colisão frontal a 80 km/h. Sem capacete. Chega agitado, GCS 11, hemorragia ativa em coxa direita, abdome tenso.',
+        vitals: ['Glasgow: 11','PA: 90×60 mmHg','FC: 130 bpm','FR: 28 irpm'],
+        alertVitals: [0,1,2],
+        questions: [
+          { q:'Descreva sistematicamente a avaliação primária ABCDE no politrauma.', a: [
+            'A — Airway com controle de C-spine: abrir via aérea (jaw thrust), colar cervical, imobilização',
+            'B — Breathing: ausculta, inspeção, SpO₂; tratar pneumotórax hipertensivo se presente',
+            'C — Circulation: controle de hemorragias externas (compressão/torniquete), 2 acessos IV, volume',
+            'D — Disability: GCS, pupilas, glicemia capilar',
+            'E — Exposure/Environment: expor completamente, prevenir hipotermia (manta)'
+          ]},
+          { q:'Hemorragia ativa em coxa direita. Qual é a conduta imediata?', a: [
+            'Torniquete a 5–7 cm proximal à lesão — aplicar em até 2 minutos',
+            'Registrar horário de aplicação do torniquete na extremidade',
+            'Não remover em campo — remoção somente em centro cirúrgico com controle',
+            'Curativo hemostático (gaze com caulim ou chitosan) se área não torniqueteável'
+          ]},
+          { q:'FAST revela líquido livre e há instabilidade hemodinâmica. O que fazer?', a: [
+            'Laparotomia de urgência — não perder tempo com TC se instável',
+            'Damage control resuscitation: transfusão 1:1:1 (CH + plasma + plaquetas)',
+            'Ácido tranexâmico 1 g EV em 10 min nas primeiras 3 h do trauma (CRASH-2)',
+            'Evitar hipotermia, acidose e coagulopatia — tríade letal do trauma'
+          ]},
+        ]
+      },
+      {
+        title: 'Caso 2 — Pneumotórax Hipertensivo',
+        badge: 'Emergência Torácica',
+        vignette: 'Homem, 45 anos, motorista em acidente de trânsito. Após intubação no campo, desenvolve hipotensão súbita e SpO₂ cai para 78%. Exame: ausência de MV à esquerda, distensão de jugulares, traqueia desviada.',
+        vitals: ['PA: 70×40 mmHg','SpO₂: 78%','MV: ausente à esq.','Traqueia desviada'],
+        alertVitals: [0,1,2,3],
+        questions: [
+          { q:'Qual é o diagnóstico e por que NÃO aguardar radiografia?', a: [
+            'Pneumotórax hipertensivo — emergência com risco de morte em minutos',
+            'Diagnóstico clínico: não aguardar imagem — toda espera é potencialmente fatal',
+            'Tríade clássica: ausência de MV unilateral + distensão jugular + desvio de traqueia',
+            'Hipotensão + hipóxia refratária após IOT = suspeita imediata de PNX hipertensivo'
+          ]},
+          { q:'Como realizar a descompressão de urgência?', a: [
+            'Agulha grossa (14G): 2º espaço intercostal, linha hemiclavicular, borda superior da costela inferior',
+            'Confirmação: saída de ar em jato → descompressão efetiva',
+            'Seguir com drenagem pleural definitiva: 4º–5º EIC, linha axilar anterior',
+            'Técnica de Seldinger ou drenagem aberta com bisturi e dedo'
+          ]},
+          { q:'Após drenagem bilateral, o paciente estabiliza. Qual a avaliação secundária torácica?', a: [
+            'Hemotórax: dreno pleural + se > 1500 mL imediato ou > 200 mL/h por 4 h → cirurgia',
+            'Fratura de esterno: alto risco de contusão miocárdica — monitorar ECG e troponina',
+            'Tórax instável (volet costal): mais de 2 costelas em mais de 2 locais — VMI',
+            'Contusão pulmonar: pode manifestar SDRA em 24–48 h — ventilar com volume baixo'
+          ]},
+        ]
+      },
+      {
+        title: 'Caso 3 — TCE grave',
+        badge: 'Neurotrauma + Hematoma Epidural',
+        vignette: 'Mulher, 19 anos, queda de moto. Perda de consciência imediata, mas com intervalo lúcido de 30 min. Em seguida, deterioração rápida. GCS 9 → 6 em 20 min. TC: imagem lenticular hiperdensa à direita com desvio de linha média de 8 mm.',
+        vitals: ['Glasgow: 6 (↓)','PA: 170×95 mmHg','FC: 52 bpm','Pupila D: midriática'],
+        alertVitals: [0,2,3],
+        questions: [
+          { q:'O "intervalo lúcido" é clássico de qual condição? Explique a fisiopatologia.', a: [
+            'Hematoma Epidural (HED) — artéria meníngea média lacerada',
+            'Intervalo lúcido: sangramento arterial inicialmente compensado pela complacência intracraniana',
+            'Esgotado o mecanismo compensatório → PIC sobe exponencialmente → herniação',
+            'TC: imagem lenticular (biconvexa) hiperdensa, não cruza sutura craniana'
+          ]},
+          { q:'A tríade de Cushing (HAS + bradicardia + resp. irregular) está presente. O que fazer?', a: [
+            'Sinal de herniação iminente — neurocirurgia de URGÊNCIA (craniotomia descompressiva)',
+            'Medidas ponte: cabeceira 30°, manitol 1 g/kg EV ou SF 3% 250 mL',
+            'Hiperventilação controlada: alvo PCO₂ 30–35 mmHg APENAS como ponte cirúrgica',
+            'Evitar hipotensão: PAS > 110 mmHg em TCE grave melhora perfusão cerebral'
+          ]},
+          { q:'Quais são as metas de cuidado em UTI para TCE grave (após neurocirurgia)?', a: [
+            'PPC (pressão de perfusão cerebral) = PAM – PIC, meta: 60–70 mmHg',
+            'PIC ≤ 20 mmHg — monitorar com cateter intraventricular ou parafuso',
+            'Normoxia (SpO₂ 95–99%), normocapnia (PaCO₂ 35–40), normoglicemia',
+            'Temperatura ≤ 37,5°C — tratar febre agressivamente (piora lesão secundária)'
+          ]},
+        ]
+      }
+    ]
+  },
+  anafilaxia: {
+    color: 'amber',
+    cases: [
+      {
+        title: 'Caso 1 — Alergia a penicilina',
+        badge: 'Anafilaxia Medicamentosa',
+        vignette: 'Mulher, 28 anos, recebe amoxicilina EV em ambulatório. Em 5 min: urticária generalizada, angioedema labial, broncoespasmo audível, hipotensão súbita.',
+        vitals: ['PA: 70×40 mmHg','FC: 135 bpm','SpO₂: 88%','FR: 34 irpm'],
+        alertVitals: [0,1,2],
+        questions: [
+          { q:'Quais são os critérios diagnósticos para anafilaxia?', a: [
+            'Critério 1: início agudo com envolvimento de pele/mucosa + comprometimento respiratório OU queda de PA',
+            'Critério 2: dois ou mais sistemas após exposição a alérgeno provável',
+            'Critério 3: queda de PA após exposição a alérgeno conhecido',
+            'Classificação de Brown: leve (cutâneo), moderada (+ resp./cardiovascular), grave (hipotensão + broncoespasmo + angioedema)'
+          ]},
+          { q:'Qual é o tratamento de primeira linha e a dose correta?', a: [
+            'Adrenalina IM: PRIMEIRA e ÚNICA droga indispensável — 0,3–0,5 mg (1:1000) no músculo vasto lateral',
+            'Decúbito dorsal com MMII elevados se hipotensão; posição sentada se dispneia',
+            'O₂ suplementar: máscara 10–15 L/min',
+            'Acesso venoso + SF 1–2 L se hipotensão refratária',
+            'Anti-histamínico e corticoide: adjuvantes — NÃO substituem adrenalina'
+          ]},
+          { q:'Qual é o risco de reação bifásica e o que fazer após estabilização?', a: [
+            'Reação bifásica: recorrência em 1–72 h após resolução inicial (até 23% dos casos)',
+            'Observação hospitalar: mínimo 6–8 h em reações moderadas-graves',
+            'Prescrever adrenalina auto-injetável (EpiPen 0,3 mg) para alta',
+            'Orientar: cartão de alerta, evitar beta-bloqueadores (antagonizam adrenalina)'
+          ]},
+        ]
+      },
+      {
+        title: 'Caso 2 — Anafilaxia alimentar',
+        badge: 'Anafilaxia por Amendoim',
+        vignette: 'Criança, 8 anos, com histórico de alergia ao amendoim. Ingere um biscoito na escola. Início de urticária, vômitos, choro intenso, estridor e colapso. Mãe chama o SAMU.',
+        vitals: ['FC: 160 bpm','SpO₂: 85%','nível de consci.: agitada','estridor: presente'],
+        alertVitals: [1,2,3],
+        questions: [
+          { q:'Qual é a dose pediátrica da adrenalina IM e como administrar?', a: [
+            'Dose pediátrica: 0,01 mg/kg IM de adrenalina 1:1000, máximo 0,3 mg (< 30 kg) ou 0,5 mg (> 30 kg)',
+            'Via: músculo vasto lateral da coxa — mais rápida absorção que deltóide',
+            'Repetir a cada 5–15 min se sem melhora — não há dose máxima absoluta em anafilaxia grave',
+            'Pré-carregada em EpiPen júnior (0,15 mg) para crianças < 30 kg'
+          ]},
+          { q:'O estridor persiste após 2 doses de adrenalina. Qual o próximo passo?', a: [
+            'Angioedema laríngeo refratário — risco de asfixia iminente',
+            'Adrenalina nebulizada 5 mg (0,5 mL de 1:1000 + 4,5 mL SF) como medida transitória',
+            'IOT de urgência por profissional experiente — videolaringoscópio se disponível',
+            'Cricotireoidostomia se IOT falha e oxigenação não pode ser mantida'
+          ]},
+          { q:'Quais são as orientações para alta e prevenção secundária?', a: [
+            'Adrenalina auto-injetável obrigatória: 2 dispositivos (um na escola, um em casa)',
+            'Plano de ação escrito para professores e responsáveis',
+            'Encaminhamento a alergologista para imunoterapia oral ao amendoim',
+            'Evitar: amendoim e derivados; ler rótulos; manter pulseira de alerta'
+          ]},
+        ]
+      },
+      {
+        title: 'Caso 3 — Anafilaxia perioperatória',
+        badge: 'Reação Intraoperatória',
+        vignette: 'Mulher, 45 anos, em indução anestésica. Após rocurônio EV, apresenta queda abrupta de PA, broncoespasmo grave, eritema generalizado e urticária no tórax.',
+        vitals: ['PA: 60×30 mmHg','FC: 145 bpm','SpO₂: 82%','capnógrafo: pressão pico alta'],
+        alertVitals: [0,1,2,3],
+        questions: [
+          { q:'Como manejar a anafilaxia intraoperatória?', a: [
+            'Suspender imediatamente o agente suspeito',
+            'Chamar ajuda — anunciar anafilaxia ao time cirúrgico',
+            'Adrenalina EV: 0,1–0,5 mg diluída (1:10.000) em bolus — diferente da IM extrahospitalar',
+            'FiO₂ 100%, infusão rápida de SF 1–2 L, posição Trendelenburg'
+          ]},
+          { q:'Quais agentes são mais associados a anafilaxia perioperatória?', a: [
+            'Bloqueadores neuromusculares (rocurônio, succinilcolina) — causa mais comum',
+            'Látex: pacientes com múltiplas cirurgias, espinha bífida, profissionais de saúde',
+            'Antibióticos EV (beta-lactâmicos)',
+            'Coloides, contrastes iodados, clorhexidina'
+          ]},
+          { q:'Após estabilização, quais exames confirmatórios e quando investigar?', a: [
+            'Triptase sérica: coletar em 1–2 h (pico), 6 h e basal (> 24 h) — confirma ativação de mastócitos',
+            'Encaminhar ao alergologista em 4–6 semanas: teste cutâneo / ISAC para identificar agente',
+            'Registro detalhado de todos os medicamentos usados na indução para testes subsequentes',
+            'Informar ao paciente por escrito e alertar sobre agentes cruzados'
+          ]},
+        ]
+      }
+    ]
+  },
+  convulsao: {
+    color: 'purple',
+    cases: [
+      {
+        title: 'Caso 1 — Primeira crise',
+        badge: 'Crise Convulsiva Tônico-Clônica',
+        vignette: 'Adulto jovem, 25 anos, sem histórico. Encontrado em crise tônico-clônica generalizada de 3 min de duração, com mordedura de língua e incontinência urinária. Crise cede espontaneamente.',
+        vitals: ['Glasgow: 12 (pós-ictal)','glicemia: 65 mg/dL','PA: 140×90 mmHg','T: 37,2°C'],
+        alertVitals: [1],
+        questions: [
+          { q:'O que investigar em uma primeira crise convulsiva no adulto?', a: [
+            'Glicemia, Na, K, Ca, Mg, ureia, creatinina, EAS (hidrocefalia), hemograma',
+            'TC de crânio: obrigatória na primeira crise em adulto (excluir lesão estrutural)',
+            'EEG: solicitar, preferencialmente nas primeiras 24 h',
+            'Anamnese: uso de drogas, privação de sono, álcool, febre, trauma, gestação'
+          ]},
+          { q:'Qual é a conduta imediata durante a crise ativa?', a: [
+            'Proteger a cabeça — não forçar abertura da boca nem introduzir objetos',
+            'Posição de segurança (decúbito lateral) — evitar aspiração',
+            'O₂ suplementar via cateter/máscara',
+            'Acesso venoso + glicemia — se hipoglicemia: glicose 50% 50 mL EV + tiamina 100 mg EV se suspeita de alcoolismo'
+          ]},
+          { q:'Quando iniciar antiepiléptico após primeira crise e qual escolher?', a: [
+            'Não iniciar imediatamente após primeira crise não provocada em adulto jovem sem lesão',
+            'Indicações de início: lesão estrutural (TC), EEG com descarga epileptiforme, crise de sono, déficit neurológico',
+            'Se necessário: valproato, levetiracetam ou lamotrigina (escolha baseada em perfil do paciente)',
+            'Decisão em conjunto com neurologia; informar sobre direção de veículos (6 meses sem crise)'
+          ]},
+        ]
+      },
+      {
+        title: 'Caso 2 — Estado de mal epiléptico',
+        badge: 'Status Epilepticus',
+        vignette: 'Mulher, 50 anos, epiléptica, em crise há 35 minutos apesar de diazepam 10 mg EV administrado pelo SAMU. Ainda com movimentos tônico-clônicos generalizados.',
+        vitals: ['Crise há 35 min','SpO₂: 91%','glicemia: 90 mg/dL','T: 38°C'],
+        alertVitals: [0,1],
+        questions: [
+          { q:'Defina estado de mal epiléptico e explique o protocolo em linhas.', a: [
+            'EME: crise > 5 min OU duas crises sem recuperação entre elas',
+            '0–5 min (1ª linha): benzodiazepínico — diazepam 10–20 mg EV ou midazolam IM 10 mg',
+            '5–20 min (2ª linha): fenitoína 20 mg/kg EV 50 mg/min OU levetiracetam 60 mg/kg EV',
+            '> 30 min (3ª linha / EME refratário): IOT + anestesia geral (midazolam/propofol/barbitúrico EV contínuo)'
+          ]},
+          { q:'Qual é a próxima droga neste caso (pós-diazepam sem resposta)?', a: [
+            'Fenitoína EV: 20 mg/kg em 50 mg/min, com monitorização cardíaca (hipotensão, arritmia)',
+            'Alternativa: levetiracetam 60 mg/kg EV em 15 min (melhor perfil de segurança)',
+            'Valproato 40 mg/kg EV em 5–10 min: boa opção em epilepsia generalizada prévia',
+            'Se dúvida de EME não convulsivo: fenobarbital 20 mg/kg EV pode ser utilizado'
+          ]},
+          { q:'Após IOT por EME refratário, o que monitorar e tratar?', a: [
+            'EEG contínuo — monitorar supressão de surto como alvo do tratamento',
+            'Temperatura: tratar hipertermia (agrava lesão neuronal) — antitérmico + superfície de resfriamento',
+            'Glicemia: manter 140–180 mg/dL em UTI',
+            'Investigar causa: hiponatremia, encefalite (PL), tumor, encefalopatia anóxica, abstinência'
+          ]},
+        ]
+      },
+      {
+        title: 'Caso 3 — Eclâmpsia',
+        badge: 'Pré-eclâmpsia Grave / Eclâmpsia',
+        vignette: 'Gestante, 32 anos, 34 semanas, chega ao PS com cefaleia intensa, visão turva e PA 170×110 mmHg. Desenvolve crise tônico-clônica de 2 min. Nenhuma droga antiepiléptica prévia.',
+        vitals: ['PA: 170×110 mmHg','proteinúria: +++','crise ativa','FC fetal: 160 bpm'],
+        alertVitals: [0,2],
+        questions: [
+          { q:'Qual é o tratamento da crise eclâmptica?', a: [
+            'Sulfato de magnésio: droga de eleição — ataque 4–6 g EV em 15–20 min, manutenção 1–2 g/h',
+            'Não usar fenitoína ou benzodiazepínico como primeira linha na eclâmpsia',
+            'Posicionar em decúbito lateral esquerdo (descompressão de cava)',
+            'O₂ 10 L/min máscara + monitorização fetal contínua'
+          ]},
+          { q:'Como monitorar toxicidade do sulfato de magnésio?', a: [
+            'Reflexos patelar: primeiro a desaparecer — checar a cada hora',
+            'Diurese: ≥ 25 mL/h; FR ≥ 16 irpm; SpO₂ ≥ 95%',
+            'Nível sérico: terapêutico 4–7 mEq/L; > 9 mEq/L = parada respiratória',
+            'Antídoto: gluconato de cálcio 1 g EV — disponível à beira leito'
+          ]},
+          { q:'Qual é a definição de cura da eclâmpsia e quando interromper a gestação?', a: [
+            'Único tratamento definitivo: parto — independente da IG',
+            'Estabilizar por 24–48 h se < 34 semanas com corticoide para maturação fetal',
+            'Eclâmpsia, PE grave, sinais de síndrome HELLP → parto sem demora',
+            'Anti-hipertensivo: hidralazina 5 mg EV ou nifedipino 10 mg VO para PA > 160×110'
+          ]},
+        ]
+      }
+    ]
+  },
+  avc: {
+    color: 'blue',
+    cases: [
+      {
+        title: 'Caso 1 — AVC isquêmico agudo',
+        badge: 'AVC Isquêmico — Janela Terapêutica',
+        vignette: 'Homem, 65 anos, hipertenso e fibrilado. Fraqueza súbita do lado direito + disfasia há 90 minutos. Chega ao pronto-socorro. NIHSS 14. TC sem hemorragia.',
+        vitals: ['PA: 185×100 mmHg','NIHSS: 14','glicemia: 118 mg/dL','TC: sem hemorragia'],
+        alertVitals: [],
+        questions: [
+          { q:'Quais são os critérios para trombolítico (rt-PA) e quais as principais contraindicações?', a: [
+            'Indicado: AVC isquêmico + NIHSS ≥ 4 + ≤ 4,5 h do início dos sintomas + TC sem hemorragia',
+            'Contraindicações absolutas: hemorragia intracraniana prévia, cirurgia < 14 dias, AVC há < 3 meses',
+            'Dose: alteplase 0,9 mg/kg (máx. 90 mg) — 10% EV em bolus, 90% em 60 min',
+            'Controle de PA antes do rt-PA: < 185×110 mmHg'
+          ]},
+          { q:'Quais são os cuidados específicos pós-trombólise?', a: [
+            'Monitorar PA a cada 15 min nas primeiras 2 h; meta < 180×105 mmHg',
+            'Neurológico a cada 30 min — sinais de transformação hemorrágica: cefaleia + piora do NIHSS',
+            'Não administrar antiagregantes ou anticoagulantes por 24 h pós-rt-PA',
+            'TC de controle em 24 h antes de antiagregação'
+          ]},
+          { q:'O protocolo "AVC" (código AVC) deve ser ativado. Quais são as metas de tempo?', a: [
+            'Door-to-CT: ≤ 25 min',
+            'Door-to-needle (rt-PA): ≤ 60 min',
+            'Door-to-groin (trombectomia mecânica): ≤ 90 min',
+            'Trombectomia: indicada até 6 h (ou 24 h em selecionados com imagem) + NIHSS ≥ 6 + oclusão de grande vaso'
+          ]},
+        ]
+      },
+      {
+        title: 'Caso 2 — AVC hemorrágico',
+        badge: 'Hemorragia Intraparenquimatosa',
+        vignette: 'Mulher, 70 anos, hipertensa mal controlada. Cefaleia "a pior da vida" + vômito + hemiplegia esquerda súbita. TC: hiperdensidade em cápsula interna direita de 35 mL.',
+        vitals: ['PA: 210×120 mmHg','Glasgow: 13','TC: HIP 35 mL','INR: 1,1'],
+        alertVitals: [0],
+        questions: [
+          { q:'Qual o manejo da PA na hemorragia intraparenquimatosa aguda?', a: [
+            'Meta: PAS < 140 mmHg de forma gradual (INTERACT-2, ATACH-2)',
+            'Agentes EV: nicardipina, labetalol ou clevidipina em infusão contínua',
+            'Evitar queda abrupta — manter PAM > 110 para garantir perfusão perihematomal',
+            'Nitroprussiato: evitar (vasodilatação cerebral, ↑PIC)'
+          ]},
+          { q:'Quais são os fatores prognósticos e o score ICH?', a: [
+            'Score ICH: volume (≥30 mL), hemorragia intraventricular, localização infratentorial, Glasgow, idade ≥ 80',
+            'Score 0–2: boa chance de sobrevida funcional; Score ≥ 4: mortalidade > 70%',
+            'Expansão do hematoma: 35% nas primeiras 3 h — monitorar TC de controle em 6 h',
+            'Fator preditivo de expansão: spot sign no angiotomography (vaso ativo no hematoma)'
+          ]},
+          { q:'Existe indicação cirúrgica neste caso?', a: [
+            'HIP supratentorial: geralmente tratamento clínico — cirurgia em casos selecionados',
+            'Indicações cirúrgicas: herniação iminente, hematoma cerebelar > 3 cm com hidrocefalia',
+            'Derivação ventricular externa (DVE): se hidrocefalia + hemorragia intraventricular',
+            'Craniectomia descompressiva: grande hematoma com efeito de massa e deterioração'
+          ]},
+        ]
+      },
+      {
+        title: 'Caso 3 — AIT',
+        badge: 'Ataque Isquêmico Transitório',
+        vignette: 'Homem, 60 anos, tabagista e dislipidêmico. Apresentou paresia facial direita + disfasia por 15 minutos com resolução completa. Agora assintomático. TC normal. ABCD² = 6.',
+        vitals: ['PA: 150×90 mmHg','ECG: ritmo sinusal','TC: normal','assintomático'],
+        alertVitals: [],
+        questions: [
+          { q:'O que é o escore ABCD² e como ele estratifica o risco de AVC após AIT?', a: [
+            'A — Idade (Age) ≥ 60: 1 ponto; B — PA ≥ 140×90: 1; C — clínica: 1–2; D — duração: 1–2; D² — diabetes: 1',
+            'Score 0–3: baixo risco (1–3%); Score 4–5: moderado (4–7%); Score ≥ 6: alto risco (>8%)',
+            'ABCD² ≥ 4 → internação e investigação urgente em 24 h',
+            '~10–15% de AIT evolui para AVC em 90 dias; risco maior nas primeiras 48 h'
+          ]},
+          { q:'Qual a investigação etiológica do AIT?', a: [
+            'RM DWI: mais sensível que TC para infarto pequeno (até 30% de AIT tem lesão na DWI)',
+            'Doppler de carótidas: estenose ≥ 70% → endarterectomia carotídea urgente (≤ 2 semanas)',
+            'Holter 24–72 h (ou Monitor de Eventos 30 dias): detectar FA paroxística',
+            'Ecocardiograma TT/TE: buscar cardioembolia (trombo, forame oval patente)'
+          ]},
+          { q:'Qual o tratamento medicamentoso imediato após AIT de alto risco?', a: [
+            'Dupla antiagregação: AAS 100 mg + clopidogrel 75 mg por 21 dias (estudo POINT/CHANCE)',
+            'Estatina de alta intensidade: atorvastatina 40–80 mg imediato',
+            'Anti-hipertensivo: iniciar em 24 h após AIT (ACEI/BCC preferidos)',
+            'FA detectada: anticoagulação oral direta (DOAC) — rivaroxabana, apixabana, dabigatrana'
+          ]},
+        ]
+      }
+    ]
+  },
+  cad: {
+    color: 'teal',
+    cases: [
+      {
+        title: 'Caso 1 — CAD clássica',
+        badge: 'Cetoacidose Diabética Grave',
+        vignette: 'Jovem, 19 anos, DM1, chega com náuseas, vômitos, dor abdominal e confusão há 2 dias. Hálito cetônico. Glicemia 498 mg/dL, cetonúria +++, gasometria: pH 7,12, HCO₃ 8.',
+        vitals: ['glicemia: 498 mg/dL','pH: 7,12','HCO₃: 8 mEq/L','K⁺: 5,2 mEq/L'],
+        alertVitals: [1,2],
+        questions: [
+          { q:'Quais são os critérios diagnósticos de CAD e como classificar a gravidade?', a: [
+            'Glicemia > 250 mg/dL + cetonemia/cetonúria + acidose metabólica (pH < 7,3 ou HCO₃ < 18)',
+            'Leve: pH 7,25–7,30, HCO₃ 15–18; Moderada: pH 7,00–7,25, HCO₃ 10–15; Grave: pH < 7,00, HCO₃ < 10',
+            'Anion gap elevado: Na – (Cl + HCO₃) — normal 12 ± 2; na CAD pode ser > 30',
+            'Osmolaridade calculada: 2(Na) + Glicemia/18 + Ureia/2,8'
+          ]},
+          { q:'Descreva o esquema de insulinoterapia e hidratação na CAD.', a: [
+            'Insulina regular EV: iniciar SOMENTE se K⁺ ≥ 3,5 mEq/L — 0,1 U/kg/h em bomba',
+            'Meta: queda de 50–75 mg/dL/h; quando glicemia < 250 → adicionar soro glicosado',
+            'Hidratação: SF 0,9% 1 L na 1ª hora, depois 250–500 mL/h conforme débito',
+            'Monitorar glicemia horária, eletrólitos a cada 2–4 h'
+          ]},
+          { q:'O potássio inicial é 5,2 mEq/L. Quando e como repor potássio?', a: [
+            'K⁺ > 5,0: não repor — aguardar queda com insulina e hidratação',
+            'K⁺ 3,5–5,0: repor 20–30 mEq/h na solução EV',
+            'K⁺ < 3,5: CONTRAINDICAR insulina — repor K⁺ antes de iniciar (até K⁺ ≥ 3,5)',
+            'Insulina desloca K⁺ para o intracelular — hipocalemia grave = arritmias e parada cardíaca'
+          ]},
+        ]
+      },
+      {
+        title: 'Caso 2 — Estado hiperglicêmico hiperosmolar',
+        badge: 'EHH — Coma Hiperosmolar',
+        vignette: 'Idoso, 78 anos, DM2, internado por confusão mental progressiva. Família relata poliúria há 5 dias. Glicemia 987 mg/dL, Na 155 mEq/L, osmolaridade calculada 380 mOsm/kg, pH 7,33.',
+        vitals: ['glicemia: 987 mg/dL','Na⁺: 155 mEq/L','osmolar: 380 mOsm/L','pH: 7,33'],
+        alertVitals: [0,1,2],
+        questions: [
+          { q:'Como diferenciar CAD de EHH?', a: [
+            'EHH: glicemia > 600, osmolaridade > 320, pH > 7,3, HCO₃ > 15, cetonúria leve ou ausente',
+            'CAD: glicemia geralmente menor, pH < 7,3, cetonúria intensa, anion gap elevado',
+            'CAD: mais comum em DM1 jovem; EHH: DM2 idoso com fator precipitante (infecção)',
+            'Podem coexistir — tratar conforme predominância'
+          ]},
+          { q:'Qual a velocidade segura de correção da hipernatremia e hiperosmolaridade no EHH?', a: [
+            'Correção gradual: reduzir osmolaridade em 3–8 mOsm/kg/h para evitar edema cerebral',
+            'Solução inicial: SF 0,9% para restaurar pressão arterial → SF 0,45% após estabilização',
+            'Meta de glicemia: 250–300 mg/dL (não normalizar rapidamente)',
+            'Insulina: baixas doses — infusão 0,05 U/kg/h após volume adequado'
+          ]},
+          { q:'Qual é a anticoagulação no EHH e por quê?', a: [
+            'EHH aumenta risco trombótico: hiperviscosidade por desidratação grave',
+            'Heparina profilática (enoxaparina SC) está indicada se sem contraindicação',
+            'Monitorar TVP e TEP — complicação frequente, especialmente em idosos acamados',
+            'Trombose venosa central ou arterial pode ocorrer — examinar extremidades'
+          ]},
+        ]
+      },
+      {
+        title: 'Caso 3 — Hipoglicemia grave',
+        badge: 'Hipoglicemia Grave — Emergência',
+        vignette: 'Mulher, 68 anos, DM2 em insulina NPH + glibenclamida. Encontrada inconsciente em casa. Glicemia capilar: 26 mg/dL. Família relata que ela não comeu antes da insulina.',
+        vitals: ['glicemia: 26 mg/dL','Glasgow: 7','PA: 130×80 mmHg','FC: 98 bpm'],
+        alertVitals: [0,1],
+        questions: [
+          { q:'Qual o tratamento imediato da hipoglicemia grave com rebaixamento de consciência?', a: [
+            'Acesso venoso → glicose 50%: 50 mL EV em bolus (= 25 g de glicose)',
+            'Se sem acesso: glucagon 1 mg IM ou SC (estimula glicogenólise hepática)',
+            'Resposta esperada: recuperação em 5–10 min; repetir glicose se não melhorar',
+            'Manutenção: soro glicosado 5–10% até glicemia estável > 100 mg/dL'
+          ]},
+          { q:'Por que a hipoglicemia por sulfonilureias (glibenclamida) é mais perigosa?', a: [
+            'Mecanismo: sulfonilureias estimulam secreção de insulina independentemente da glicemia',
+            'Duração prolongada de ação — hipoglicemia pode recorrer por 12–24 h após correção',
+            'Internação obrigatória para monitorização contínua',
+            'Octreotida (50 mcg SC 8/8 h) pode inibir secreção de insulina em hipoglicemia grave refratária'
+          ]},
+          { q:'Quais cuidados e orientações são necessários para alta?', a: [
+            'Rever e ajustar esquema insulínico — dose NPH vespertina em idosos',
+            'Orientar a paciente e familiar sobre reconhecimento precoce de hipoglicemia',
+            'Horários de alimentação coincidindo com pico da insulina',
+            'Considerar substituição de glibenclamida por alternativa de menor risco (IDPP-4, gliflozinas) em idosos'
+          ]},
+        ]
+      }
+    ]
+  },
+  ira: {
+    color: 'blue',
+    cases: [
+      {
+        title: 'Caso 1 — SDRA',
+        badge: 'Síndrome do Desconforto Resp. Agudo',
+        vignette: 'Mulher, 55 anos, 3° dia de sepse pulmonar em UTI. Piora progressiva da oxigenação: SpO₂ 84% em O₂ 60%. RX: infiltrado bilateral difuso. PaO₂/FiO₂ = 90 mmHg. PEEP 10 cmH₂O.',
+        vitals: ['SpO₂: 84%','PaO₂/FiO₂: 90','PEEP: 10','Plateau: 32 cmH₂O'],
+        alertVitals: [0,1],
+        questions: [
+          { q:'Quais são os critérios de Berlim para diagnóstico de SDRA?', a: [
+            'Início agudo: ≤ 1 semana de insulto clínico identificável',
+            'Imagem: opacidades bilaterais não explicadas por derrame ou atelectasia',
+            'Origem: insuficiência respiratória não explicada por IC ou sobrecarga hídrica (ecocardiograma se dúvida)',
+            'Gravidade por PaO₂/FiO₂: leve 200–300, moderada 100–200, grave < 100 (todos com PEEP ≥ 5)'
+          ]},
+          { q:'Quais são os pilares da ventilação protetora na SDRA?', a: [
+            'Volume corrente baixo: 6 mL/kg de peso predito — reduz volotrauma',
+            'Pressão de plateau ≤ 30 cmH₂O — evitar barotrauma',
+            'PEEP titulada para melhor oxigenação sem sobredistensão — tabelas ARDSnet',
+            'FiO₂ mínima para SpO₂ 88–95% — evitar hiperoxia'
+          ]},
+          { q:'Quais medidas de resgate estão disponíveis para SDRA refratária?', a: [
+            'Posição prona: 16 h/dia — melhora oxigenação e mortalidade em SDRA grave (PROSEVA)',
+            'Bloqueio neuromuscular: cisatracúrio por 48 h em SDRA grave melhora sincronia',
+            'Óxido nítrico inalatório: vasodilatador pulmonar seletivo — melhora PaO₂/FiO₂ sem mortalidade',
+            'ECMO venovenosa: suporte extracorpóreo em centros especializados como último recurso'
+          ]},
+        ]
+      },
+      {
+        title: 'Caso 2 — Edema Agudo de Pulmão',
+        badge: 'EAP Cardiogênico',
+        vignette: 'Homem, 72 anos, cardiopata com FE 30%, acorda com dispneia intensa às 3h. Ortopneia, estertores bilaterais até ápices, SpO₂ 78% em ar ambiente. PA 200×120 mmHg.',
+        vitals: ['PA: 200×120 mmHg','SpO₂: 78%','FC: 115 bpm','estertores: bilaterais'],
+        alertVitals: [0,1],
+        questions: [
+          { q:'Qual é a conduta de urgência no EAP cardiogênico hipertensivo?', a: [
+            'Posição sentada com pernas pendentes (↓ retorno venoso)',
+            'O₂ de alto fluxo → VNI (CPAP 10 cmH₂O ou BiPAP) — prioridade máxima',
+            'Nitrato EV: nitroglicerina 10–200 mcg/min — vasodilatação venosa + arterial',
+            'Furosemida 40–80 mg EV — diurese e vasodilatação venosa imediata',
+            'Anti-hipertensivo: nitroprussiato se refratário (cautela: isquemia miocárdica)'
+          ]},
+          { q:'Qual a diferença entre CPAP e BiPAP e quando preferir cada um no EAP?', a: [
+            'CPAP: pressão contínua única — ideal para EAP hipertensivo puro, sem hipercapnia',
+            'BiPAP (IPAP + EPAP): oferece suporte inspiratório — preferível se hipercapnia associada ou fadiga muscular',
+            'Ambos reduzem pré-carga, melhora oxigenação e evitam IOT em ~60–70% dos casos',
+            'IOT se: rebaixamento, falha da VNI após 30–60 min, vômito ativo, apneia'
+          ]},
+          { q:'Após estabilização, como estratificar e tratar a IC descompensada?', a: [
+            'Perfis hemodinâmicos: úmido-frio (congestão+baixo débito) × úmido-quente (congestão, DC ok)',
+            'Úmido-quente: diurético EV agressivo + vasodilatador',
+            'Úmido-frio: diurético com cautela + inotrópico (dobutamina)',
+            'Troponina e BNP/NT-proBNP para prognóstico; ecocardiograma urgente para etiologia'
+          ]},
+        ]
+      },
+      {
+        title: 'Caso 3 — Crise de asma + DPOC',
+        badge: 'Agudização de DPOC Grave',
+        vignette: 'Homem, 68 anos, tabagista pesado, DPOC gold IV. Dispneia grave há 6 h, piora progressiva apesar de broncodilatador inalado em casa. Gasometria: pH 7,27, pCO₂ 72 mmHg, pO₂ 48 mmHg.',
+        vitals: ['pH: 7,27','pCO₂: 72 mmHg','pO₂: 48 mmHg','FR: 36 irpm'],
+        alertVitals: [0,1,2,3],
+        questions: [
+          { q:'Qual é o nível de oxigênio alvo na agudização de DPOC e por quê?', a: [
+            'SpO₂ alvo: 88–92% — evitar supressão do drive ventilatório hipóxico',
+            'Cateter nasal 1–2 L/min ou máscara Venturi 24–28% — evitar FiO₂ elevada',
+            'Hiperoxia piora hipercapnia pelo efeito Haldane e abolição do drive hipóxico',
+            'Gasometria: controlar em 30–60 min após O₂ — avaliar resposta'
+          ]},
+          { q:'Quais são as indicações de VNI na agudização de DPOC?', a: [
+            'pH 7,25–7,35 com hipercapnia e taquipneia > 25 — primeira indicação clássica',
+            'BiPAP: IPAP 12–20 cmH₂O, EPAP 4–6 cmH₂O — aumentar gradualmente conforme tolerância',
+            'Reduz IOT em ~50%, mortalidade e tempo de internação',
+            'Contraindicações: rebaixamento > moderado, vômito, pneumotórax, trauma facial'
+          ]},
+          { q:'Quais medicamentos são usados na agudização de DPOC?', a: [
+            'Beta-2 agonista de curta ação: salbutamol 2,5 mg nebulizado a cada 20 min × 3',
+            'Anticolinérgico: brometo de ipratrópio 0,5 mg nebulizado',
+            'Corticoide sistêmico: prednisolona 40 mg VO/EV por 5 dias (não prolongar)',
+            'Antibiótico: se expectoração purulenta ou sinais de infecção (amoxicilina-clavulanato, azitromicina)'
+          ]},
+        ]
+      }
+    ]
+  },
+  cefaleia: {
+    color: 'purple',
+    cases: [
+      {
+        title: 'Caso 1 — Hemorragia subaracnoide',
+        badge: '"Pior cefaleia da vida"',
+        vignette: 'Mulher, 50 anos, sem histórico de cefaleia prévia. Durante atividade sexual, instalação súbita de cefaleia holocraniana de máxima intensidade, "como uma bomba na cabeça". Vômito em jato. Rigidez de nuca.',
+        vitals: ['PA: 180×100 mmHg','FC: 88 bpm','rigidez de nuca: presente','TC: normal (6 h)'],
+        alertVitals: [],
+        questions: [
+          { q:'A TC foi normal. A suspeita de HSA persiste. Qual o próximo passo?', a: [
+            'TC normal NÃO exclui HSA — sensibilidade cai de 98% (< 6 h) para 85% (6–24 h)',
+            'Punção lombar: obrigatória se TC negativa com suspeita clínica de HSA',
+            'Achados: xantocromia (pigmento amarelado) + eritrócitos que não clareiam com centrifugação',
+            'AngioTC de crânio: identificar aneurisma se PL positiva ou TC positiva'
+          ]},
+          { q:'Confirmado aneurisma de comunicante anterior com HSA. Qual o manejo?', a: [
+            'UTI neurológica: repouso, analgesia, sedação leve, PA alvo < 160 mmHg',
+            'Nimodipina 60 mg VO 4/4 h por 21 dias — previne vasoespasmo (não controla PA)',
+            'Tratamento do aneurisma: clipagem cirúrgica ou embolização endovascular em 24–72 h',
+            'Monitorar hidrocefalia (DVE se necessário) e ressangramento (pior complicação)'
+          ]},
+          { q:'Quais são os "sinais de alerta" (Red Flags) de cefaleia na emergência?', a: [
+            'Cefaleia thunderclap: pior da vida, início súbito em segundos',
+            'Cefaleia nova > 50 anos ou em imunossuprimido',
+            'Cefaleia + febre + rigidez de nuca (meningite)',
+            'Cefaleia + déficit neurológico focal, papiledema, alteração de consciência',
+            'Mudança de padrão em cefaleia crônica pré-existente'
+          ]},
+        ]
+      },
+      {
+        title: 'Caso 2 — Meningite bacteriana',
+        badge: 'Meningite × Cefaleia',
+        vignette: 'Homem, 22 anos, universitário, 2 dias de febre, cefaleia progressiva, fotofobia e confusão mental. Ao exame: rigidez de nuca, sinal de Kernig positivo, petéquias no tronco.',
+        vitals: ['T: 39,8°C','FC: 118 bpm','PA: 100×70 mmHg','Glasgow: 12'],
+        alertVitals: [0,3],
+        questions: [
+          { q:'A tríade clássica de meningite bacteriana é:... Existe contraindicação para punção lombar?', a: [
+            'Tríade: febre + cefaleia + rigidez de nuca (presente em apenas 44% — não aguardar tríade completa)',
+            'Contraindicações para PL: papiledema, déficit focal, rebaixamento grave (GCS ≤ 8), imunocomprometido',
+            'Se contraindicação: TC ANTES da PL — mas NÃO retardar antibióticos por exames de imagem',
+            'Petéquias: sugestivas de Neisseria meningitidis — meningococcemia = emergência absoluta'
+          ]},
+          { q:'Qual é o esquema antibiótico empírico e o papel do corticoide?', a: [
+            'Ceftriaxona 2 g EV a cada 12 h — cobertura para meningococo e pneumococo',
+            'Dexametasona 0,15 mg/kg EV 15–20 min ANTES ou junto com o 1° antibiótico',
+            'Corticoide reduz mortalidade e sequela auditiva em meningite por pneumococo',
+            'Ampicilina adicional se > 50 anos ou imunossuprimido (Listeria)'
+          ]},
+          { q:'Análise do LCR: pressão 35 cmH₂O, glicose 20 mg/dL, proteína 380 mg/dL, 3200 cels/mm³ (90% PMN). Como interpretar?', a: [
+            'Padrão purulento: hipercelularidade com predomínio de PMN + glicose baixa + proteína alta',
+            'Diferencial: viral = glicose normal, proteína < 100, células mononucleares',
+            'Relação glicose LCR/sérica < 0,4 sugere meningite bacteriana',
+            'Cultivar LCR + antibiograma — ajustar antibiótico ao resultado'
+          ]},
+        ]
+      },
+      {
+        title: 'Caso 3 — Hipertensão intracraniana',
+        badge: 'Cefaleia + HIC Aguda',
+        vignette: 'Mulher, 35 anos, obesa. Cefaleia diária há 3 semanas, piora pela manhã e com Valsalva. Visão turva ao se levantar. Fundo de olho: papiledema bilateral. TC normal.',
+        vitals: ['PA: 135×85 mmHg','IMC: 38 kg/m²','papiledema: bilateral','Acuidade visual: ↓'],
+        alertVitals: [2,3],
+        questions: [
+          { q:'O quadro é sugestivo de qual condição? Quais exames confirmatórios?', a: [
+            'Hipertensão intracraniana idiopática (pseudotumor cerebri)',
+            'Punção lombar: pressão de abertura > 25 cmH₂O (normal ≤ 20) com LCR normal',
+            'RM crânio + venografia (angioRM): excluir trombose venosa cerebral (fundamental!)',
+            'Fatores de risco: obesidade, uso de anticoncepcionais, tetraciclina, vitamina A'
+          ]},
+          { q:'Como tratar e quando indicar procedimento?', a: [
+            'Emagrecimento: perda de 5–10% do peso melhora significativamente os sintomas',
+            'Acetazolamida 500 mg–2 g/dia: reduz produção de LCR — primeira linha',
+            'Topiramato: alternativa com efeito anorexígeno adicional',
+            'Cirurgia: shunt lombo-peritoneal ou fenestraçcão da bainha do nervo óptico se perda visual progressiva'
+          ]},
+          { q:'Em emergência, cefaleia com papiledema bilateral e PL alta, qual o risco imediato?', a: [
+            'Perda visual permanente por compressão do nervo óptico — urgência oftalmológica',
+            'PL terapêutica: retirar 20–40 mL de LCR — alívio sintomático imediato e redução da PIC',
+            'Monitorar acuidade visual e campo visual seriados — deterioração = indicação cirúrgica urgente',
+            'Excluir trombose venosa cerebral: tratamento é anticoagulação — oposto ao tratamento da HIC idiopática'
+          ]},
+        ]
+      }
+    ]
+  },
+  abdome: {
+    color: 'amber',
+    cases: [
+      {
+        title: 'Caso 1 — Apendicite aguda',
+        badge: 'Abdome Agudo Inflamatório',
+        vignette: 'Homem, 28 anos, dor periumbilical há 18 h que migrou para FID, associada a náuseas, anorexia e febre 38,1°C. Defesa e rebote em FID. Escore de Alvarado: 9.',
+        vitals: ['T: 38,1°C','FC: 98 bpm','leucócitos: 17.000','PCR: 48 mg/L'],
+        alertVitals: [2,3],
+        questions: [
+          { q:'O escore de Alvarado é 9. Como interpretar e qual a conduta?', a: [
+            'Escore de Alvarado: migração da dor (1), anorexia (1), náusea (1), defesa FID (2), rebote (1), febre (1), leucocitose (2), desvio à esquerda (1) — máximo 10',
+            'Score 7–10: alta probabilidade de apendicite — cirurgia sem necessidade de TC',
+            'Score 5–6: duvidoso — TC helicoidal de abdome para confirmar (sensibilidade 98%)',
+            'Score < 5: baixa probabilidade — observar e investigar outros diagnósticos'
+          ]},
+          { q:'Qual é o tratamento cirúrgico e o papel dos antibióticos?', a: [
+            'Apendicectomia laparoscópica: padrão ouro — menor dor, infecção, e internação',
+            'Antibiótico profilático: cefazolina 2 g EV 30–60 min antes da incisão',
+            'Apendicite perfurada: metronidazol + ceftriaxona por 3–5 dias pós-op',
+            'Tratamento não cirúrgico com antibióticos: possível em apendicite não perfurada leve (estudo APPAC) — baixa aceitação no Brasil'
+          ]},
+          { q:'Na cirurgia há apêndice perfurado com peritonite localizada. Qual a conduta intraoperatória?', a: [
+            'Lavagem peritoneal abundante com SF morno',
+            'Apendicectomia + drenagem se abscesso periapendicular',
+            'Antibióticoterapia pós-op por 5–7 dias: metronidazol + cefalosporina de 3ª geração',
+            'Converter para laparotomia se peritonite difusa ou dificuldade técnica'
+          ]},
+        ]
+      },
+      {
+        title: 'Caso 2 — Úlcera péptica perfurada',
+        badge: 'Abdome Agudo Perfurativo',
+        vignette: 'Homem, 55 anos, tabagista, usuário crônico de AINEs. Dor abdominal súbita "como facada" epigástrica que se tornou difusa em horas. Abdome em tábua, taquicardia.',
+        vitals: ['PA: 95×60 mmHg','FC: 122 bpm','abdome: tábua','RX: pneumoperitônio'],
+        alertVitals: [0,1,3],
+        questions: [
+          { q:'O RX mostrou pneumoperitônio. Qual é o achado e o diagnóstico provável?', a: [
+            'Pneumoperitônio: ar livre sob o diafragma em RX em pé — patognomônico de víscera perfurada',
+            'Diagnóstico mais provável: úlcera péptica perfurada (duodenal em 60% dos casos)',
+            'Outros: perfuração de cólon, divertículo de Meckel, neoplasia perfurada',
+            'TC de abdome: mais sensível para pneumoperitônio pequeno e localizar sítio de perfuração'
+          ]},
+          { q:'Qual é a conduta clínica e cirúrgica?', a: [
+            'Acesso venoso + ressuscitação hemodinâmica: cristaloides 1–2 L + vasopressor se necessário',
+            'SNG para descompressão gástrica + dieta zero',
+            'IBP em altas doses EV: omeprazol 80 mg bolus + 8 mg/h',
+            'Cirurgia de urgência: rafia primária da perfuração (laparoscópica ou aberta) + lavagem peritoneal'
+          ]},
+          { q:'O paciente usa AINEs crônicos. Como prevenir recorrência após a cirurgia?', a: [
+            'Erradicação de H. pylori: testar e tratar — claritromicina + amoxicilina + IBP por 14 dias',
+            'Suspender AINEs se possível; se necessário — associar IBP obrigatoriamente',
+            'IBP por 4–8 semanas após cirurgia',
+            'Investigar hipersecreção gástrica: gastrina sérica para excluir síndrome de Zollinger-Ellison'
+          ]},
+        ]
+      },
+      {
+        title: 'Caso 3 — Obstrução intestinal',
+        badge: 'Obstrução Mecânica do Intestino Delgado',
+        vignette: 'Mulher, 70 anos, com 3 cirurgias abdominais prévias (colecistectomia, histerectomia, apendicectomia). Dor em cólica, parada de flatos há 24 h, vômito fecaloide, abdome distendido.',
+        vitals: ['PA: 110×70 mmHg','FC: 108 bpm','K⁺: 3,0 mEq/L','pH: 7,32'],
+        alertVitals: [2,3],
+        questions: [
+          { q:'Qual é a causa mais provável neste contexto e como confirmar?', a: [
+            'Aderência/brida pós-cirúrgica: causa mais comum de OID no adulto (75% dos casos)',
+            'RX abdome em pé: alças distendidas + níveis hidroaéreos escalonados',
+            'TC de abdome com contraste: identifica nível de obstrução, causa e sinais de estrangulamento',
+            'Sinal de alerta de estrangulamento: febre, leucocitose, dor contínua (não só cólica), peritonismo'
+          ]},
+          { q:'Qual é a conduta inicial (conservadora × cirúrgica)?', a: [
+            'Conservador: SNG + dieta zero + hidratação + correção eletrolítica',
+            'Cintilografia ou Gastrografin: pode ser diagnóstica e terapêutica (contraste hidrossolúvel estimula peristalse)',
+            '80% das obstruções por aderência resolvem conservadoramente em 24–48 h',
+            'Cirurgia de urgência: sinais de estrangulamento ou isquemia — não retardar'
+          ]},
+          { q:'Quais sinais indicam estrangulamento e isquemia intestinal?', a: [
+            'Dor contínua (não mais em cólica) + febre + leucocitose + acidose',
+            'TC: espessamento de alça, ausência de realce vascular, pneumatose intestinal, ar portal',
+            'Estrangulamento = emergência cirúrgica: mortalidade de 25–30% com ressecção de alça',
+            'Ressecção da alça isquêmica + anastomose primária ou estomia segundo estado do paciente'
+          ]},
+        ]
+      }
+    ]
+  },
+  intox: {
+    color: 'teal',
+    cases: [
+      {
+        title: 'Caso 1 — Intoxicação por benzodiazepínico',
+        badge: 'Depressor do SNC',
+        vignette: 'Adulto jovem, 23 anos, encontrado em casa após ingerir frasco de clonazepam. Glasgow 9, bradipneico, hipotônico. Amigos informam que ele bebeu álcool antes.',
+        vitals: ['Glasgow: 9','FR: 10 irpm','SpO₂: 87%','PA: 100×65 mmHg'],
+        alertVitals: [1,2],
+        questions: [
+          { q:'Qual é a conduta imediata para intoxicação por benzodiazepínico?', a: [
+            'Via aérea: posicionar em decúbito lateral, suplementar O₂, IOT se Glasgow < 8',
+            'Acesso venoso + glicemia (excluir hipoglicemia)',
+            'Flumazenil: 0,3 mg EV em 30 seg, repetir a cada 60 seg até 2 mg — antagonista BZD',
+            'Cuidado: flumazenil pode precipitar convulsão em usuários crônicos ou coingestão de tricíclicos'
+          ]},
+          { q:'Quando NÃO usar flumazenil?', a: [
+            'Uso crônico de BZD (risco de síndrome de abstinência/convulsão)',
+            'Suspeita de coingestão de antidepressivos tricíclicos (convulsão refratária)',
+            'Convulsões prévias controladas com BZD',
+            'Dependência química ou ideação suicida — reversão pode precipitar agitação'
+          ]},
+          { q:'Qual a abordagem toxicológica geral de um paciente comatoso?', a: [
+            'Glicemia: glicose 50% 50 mL EV imediato (risco de hipoglicemia em qualquer comatoso)',
+            'Tiamina 100 mg EV: sempre antes ou junto com glicose se suspeita de alcoolismo',
+            'Naloxona 0,4–2 mg EV/IM/IN: se suspeita de opioide (miose, bradipneia, flacidez)',
+            'Flumazenil: se suspeita de BZD sem contraindicação'
+          ]},
+        ]
+      },
+      {
+        title: 'Caso 2 — Intoxicação por organofosforado',
+        badge: 'Síndrome Colinérgica',
+        vignette: 'Trabalhador rural, 40 anos, trazido com miose intensa, hipersalivação, broncospasmo grave, diarreia e bradicardia. Familiares informam que ele aplicou pesticida sem proteção individual.',
+        vitals: ['PA: 80×50 mmHg','FC: 42 bpm','FR: 32 irpm (broncospasmo)','pupilas: miose intensa'],
+        alertVitals: [0,1,2,3],
+        questions: [
+          { q:'Quais são os achados muscarínicos e nicotínicos da intoxicação por organofosforado?', a: [
+            'Muscarínicos (SLUDGE/DUMBELS): Salivação, Lacrimejamento, Urinar, Defecação, Gastrointestinal, Emese + bradicardia, broncoespasmo, miose',
+            'Nicotínicos: fasciculações, fraqueza muscular, taquicardia (pode mascarar bradicardia)',
+            'SNC: convulsões, coma, ansiedade',
+            'Nemônico: DUMBELS — Defecação, Urina, Miose, Bradicardia, Emese, Lacrimejamento, Salivação'
+          ]},
+          { q:'Qual é o antídoto e como usá-lo?', a: [
+            'Atropina: antídoto muscarinico — 2–4 mg EV em bolus, repetir a cada 5–10 min',
+            'Meta da atropina: secar secreções brônquicas (não frequência cardíaca)',
+            'Dose pode chegar a centenas de mg — não há dose máxima absoluta',
+            'Pralidoxima (2-PAM) 1–2 g EV em 30 min + 8–10 mg/h: reativa acetilcolinesterase se usada precocemente (< 24–48 h)'
+          ]},
+          { q:'Quais são as medidas de descontaminação?', a: [
+            'EPI para equipe: luvas, avental, máscara — organofosforado absorve pela pele',
+            'Remover roupas: retirar completamente as roupas do paciente e embalar',
+            'Lavagem cutânea: água e sabão por 15–20 min em todas as áreas expostas',
+            'Carvão ativado 1 g/kg VO se ingestão oral < 1–2 h sem vômito ou rebaixamento'
+          ]},
+        ]
+      },
+      {
+        title: 'Caso 3 — Intoxicação por paracetamol',
+        badge: 'Hepatotoxicidade Aguda',
+        vignette: 'Mulher, 32 anos, chega 4 h após ingestão de 15 g de paracetamol em tentativa de autoextermínio. Assintomática no momento. Nível sérico: 280 mcg/mL.',
+        vitals: ['nível paracetamol: 280 mcg/mL','TGO: 42 U/L','INR: 1,0','PA e FC: normais'],
+        alertVitals: [],
+        questions: [
+          { q:'Como o nomograma de Rumack-Matthew auxilia no manejo?', a: [
+            'Plota nível sérico × tempo pós-ingestão para estimar risco de hepatotoxicidade',
+            'Nível 280 mcg/mL às 4 h = ACIMA da linha de tratamento (necessita NAC)',
+            'Acima da linha de tratamento: N-acetilcisteína obrigatória',
+            'Válido para ingestão aguda única — não usar para ingestão crônica/faseada'
+          ]},
+          { q:'Qual é o protocolo de N-acetilcisteína (NAC)?', a: [
+            'Via oral: 140 mg/kg dose de ataque → 70 mg/kg a cada 4 h × 17 doses',
+            'Via EV (Protocolo 3 bolsas): 150 mg/kg em 1 h → 50 mg/kg em 4 h → 100 mg/kg em 16 h',
+            'Iniciar o mais precocemente possível — máxima eficácia nas primeiras 8–10 h',
+            'Após 24 h ainda há benefício se lesão hepática estabelecida — não suspender'
+          ]},
+          { q:'Quais exames monitoram a evolução da toxicidade hepática?', a: [
+            'Transaminases (TGO/TGP): pico em 72–96 h — valores acima de 1000 U/L = hepatite grave',
+            'INR: marcador de função sintética — INR > 2 = insuficiência hepática aguda',
+            'Creatinina: lesão renal associada (síndrome hepatorrenal)',
+            'Critérios de King\'s College: indicam transplante hepático de urgência se insuficiência hepática fulminante'
+          ]},
+        ]
+      }
+    ]
+  }
+};
+
+const QUIZ_QUESTIONS = [
+  { topic:'PCR/RCP', q:'Na FV refratária após 3 choques, qual antiarrítmico é indicado?', opts:['Lidocaína 1,5 mg/kg','Amiodarona 300 mg IV','Atropina 1 mg IV','Magnésio 2 g IV'], ans:1, exp:'Amiodarona 300 mg IV é o antiarrítmico de primeira escolha na FV refratária ao choque.' },
+  { topic:'Sepse', q:'Qual é o vasopressor de primeira escolha no choque séptico?', opts:['Dopamina','Adrenalina','Noradrenalina','Vasopressina'], ans:2, exp:'Noradrenalina é o vasopressor de primeira escolha; dopamina tem maior risco de arritmias.' },
+  { topic:'Anafilaxia', q:'Via de administração preferencial da adrenalina na anafilaxia extra-hospitalar?', opts:['Endovenosa','Subcutânea','Intramuscular (vasto lateral)','Inalatória'], ans:2, exp:'IM no vasto lateral da coxa garante absorção mais rápida e preditível que SC ou EV periférica.' },
+  { topic:'AVC', q:'Qual é o alvo de PA ANTES de administrar alteplase?', opts:['< 200×110','< 185×110','< 160×100','< 140×90'], ans:1, exp:'PA deve estar < 185×110 mmHg antes do rt-PA para reduzir risco de hemorragia.' },
+  { topic:'CAD', q:'Com K⁺ = 2,8 mEq/L, o que fazer antes de iniciar insulina na CAD?', opts:['Iniciar insulina normalmente','Repor K⁺ até ≥ 3,5 mEq/L','Dar bicarbonato','Realizar diálise'], ans:1, exp:'Insulina causa hipocalemia; com K⁺ < 3,5 mEq/L há risco de arritmia fatal — repor primeiro.' },
+  { topic:'Choque Hipovolêmico', q:'Qual escore de risco estratifica HDA para indicação de endoscopia urgente?', opts:['GRACE','Rockall pré-endoscopia','Glasgow-Blatchford','SOFA'], ans:2, exp:'Glasgow-Blatchford usa dados clínicos e laboratoriais disponíveis na admissão antes da endoscopia.' },
+  { topic:'Convulsão', q:'Qual anticonvulsivante é a droga de ELEIÇÃO na eclâmpsia?', opts:['Diazepam','Fenitoína','Fenobarbital','Sulfato de magnésio'], ans:3, exp:'Sulfato de magnésio é o agente de escolha na eclâmpsia por mecanismo diferente dos anticonvulsivantes convencionais.' },
+  { topic:'IOT', q:'Na ventilação do asmático intubado, qual ajuste é crítico para evitar air-trapping?', opts:['Alta PEEP + alta FR','Baixo volume + FR baixa + maior tempo expiratório','Volume corrente alto + PEEP zero','FiO₂ 100% + PEEP alta'], ans:1, exp:'Volume baixo (6–8 mL/kg), FR 10–14, razão I:E 1:3 a 1:4 previnem hiperinsuflação dinâmica.' },
+  { topic:'Infarto VD', q:'Qual classe de medicamento é CONTRAINDICADA no infarto de VD?', opts:['AAS','Anticoagulante','Nitrato','Beta-bloqueador'], ans:2, exp:'Nitratos reduzem pré-carga — o VD infartado é pré-carga dependente. Nitratos podem causar colapso hemodinâmico.' },
+  { topic:'Organofosforado', q:'Qual é o objetivo da atropinização na intoxicação por organofosforado?', opts:['Atingir FC > 100 bpm','Secar as secreções brônquicas','Reverter a miose','Normalizar a PA'], ans:1, exp:'O endpoint da atropinização é a cessação das secreções brônquicas (broncorreia), não a frequência cardíaca.' },
+];
+
+let state = {
+  tab: 'topics',
+  currentTopic: null,
+  currentCase: null,
+  revealed: {},
+  quizIdx: 0,
+  quizAnswered: false,
+  quizScore: 0,
+  quizTotal: 0,
+  casesSeen: new Set(),
+  stats: { done: 0, correct: 0 }
+};
+
+function switchTab(tab) {
+  state.tab = tab;
+  document.querySelectorAll('.nav-tab').forEach((t,i) => {
+    t.classList.toggle('active', ['topics','quiz'][i] === tab);
+  });
+  document.getElementById('screen-topics').classList.toggle('active', tab === 'topics');
+  document.getElementById('screen-quiz').classList.toggle('active', tab === 'quiz');
+  document.getElementById('screen-cases').classList.remove('active');
+  if(tab === 'quiz') renderQuiz();
+}
+
+function renderTopics() {
+  const el = document.getElementById('screen-topics');
+  el.innerHTML = '<div class="topic-grid">' + TOPICS.map(t => {
+    const c = colorMap[CASES[t.id]?.color || 'gray'];
+    return `<div class="topic-card" onclick="openTopic('${t.id}')">
+      <div class="topic-icon" style="background:${c.bg}">${t.icon}</div>
+      <div class="topic-info">
+        <div class="topic-name">${t.name}</div>
+        <div class="topic-sub">${t.sub}</div>
+      </div>
+      <div class="topic-progress" style="background:${c.bg};color:${c.txt}">3</div>
+    </div>`;
+  }).join('') + '</div>';
+}
+
+function openTopic(id) {
+  state.currentTopic = id;
+  state.currentCase = null;
+  renderCaseList();
+}
+
+function renderCaseList() {
+  const id = state.currentTopic;
+  const data = CASES[id];
+  const topic = TOPICS.find(t => t.id === id);
+  const c = colorMap[data.color];
+  const el = document.getElementById('screen-cases');
+  el.innerHTML = `
+    <button class="back-btn" onclick="goBack()"><i class="ti ti-arrow-left" style="font-size:14px" aria-hidden="true"></i> Temas</button>
+    <div class="case-header">
+      <div class="case-icon-big" style="background:${c.bg}">${topic.icon}</div>
+      <div class="case-title-block">
+        <h2>${topic.name}</h2>
+        <p>${topic.sub} · 3 casos clínicos</p>
+      </div>
+    </div>
+    ${data.cases.map((cs, i) => `
+      <div class="case-card" style="cursor:pointer" onclick="openCase(${i})">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:32px;height:32px;border-radius:8px;background:${c.bg};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:${c.txt};font-family:'IBM Plex Mono',monospace;flex-shrink:0">${i+1}</div>
+          <div>
+            <div style="font-size:14px;font-weight:500">${cs.title.replace('Caso '+(i+1)+' — ','')}</div>
+            <div style="font-size:12px;color:var(--color-text-secondary);margin-top:2px">${cs.badge} · ${cs.questions.length} questões</div>
+          </div>
+          <i class="ti ti-chevron-right" style="font-size:16px;margin-left:auto;color:var(--color-text-secondary)" aria-hidden="true"></i>
+        </div>
+      </div>
+    `).join('')}
+  `;
+  document.getElementById('screen-topics').classList.remove('active');
+  document.getElementById('screen-quiz').classList.remove('active');
+  el.classList.add('active');
+}
+
+function openCase(idx) {
+  state.currentCase = idx;
+  const id = state.currentTopic;
+  const data = CASES[id];
+  const cs = data.cases[idx];
+  const c = colorMap[data.color];
+  const caseKey = id + '_' + idx;
+  if(!state.casesSeen.has(caseKey)) {
+    state.casesSeen.add(caseKey);
+    state.stats.done++;
+    document.getElementById('stat-done').textContent = state.stats.done;
+  }
+
+  const el = document.getElementById('screen-cases');
+  el.innerHTML = `
+    <button class="back-btn" onclick="renderCaseList()"><i class="ti ti-arrow-left" style="font-size:14px" aria-hidden="true"></i> Casos</button>
+    <div class="case-card">
+      <div class="vignette-badge" style="background:${c.bg};color:${c.txt}">${cs.badge}</div>
+      <div class="vignette-text">${cs.vignette}</div>
+      <div class="vitals-row">
+        ${cs.vitals.map((v,i) => `<span class="vital-chip${cs.alertVitals.includes(i)?' alert':''}">${v}</span>`).join('')}
+      </div>
+    </div>
+    <div class="section-label" style="margin-top:1rem">Questões</div>
+    ${cs.questions.map((q,qi) => {
+      const key = `${id}_${idx}_${qi}`;
+      const isRevealed = state.revealed[key];
+      return `
+        <div class="case-card question-item">
+          <div class="question-text">
+            <span class="q-num">Q${qi+1}</span>
+            <span>${q.q}</span>
+          </div>
+          <button class="reveal-btn${isRevealed?' revealed':''}" onclick="toggleReveal('${key}', this)">
+            ${isRevealed ? '<i class="ti ti-eye-off" style="font-size:12px;margin-right:4px" aria-hidden="true"></i> Ocultar resposta' : '<i class="ti ti-eye" style="font-size:12px;margin-right:4px" aria-hidden="true"></i> Ver resposta'}
+          </button>
+          <div class="answer-box${isRevealed?' show':''}" id="ans_${key}">
+            ${q.a.map(a => `<div class="key-point"><div class="dot" style="background:${c.dot}"></div><div>${a}</div></div>`).join('')}
+          </div>
+        </div>
+      `;
+    }).join('')}
+    <div style="height:1rem"></div>
+    ${idx < data.cases.length - 1 ? `<button onclick="openCase(${idx+1})" style="width:100%;padding:10px;border:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary);border-radius:var(--border-radius-md);cursor:pointer;font-family:'Sora',sans-serif;font-size:13px;font-weight:500;color:var(--color-text-primary);transition:all 0.15s" onmouseover="this.style.background='var(--color-background-tertiary)'" onmouseout="this.style.background='var(--color-background-secondary)'">Próximo caso →</button>` : ''}
+  `;
+}
+
+function toggleReveal(key, btn) {
+  state.revealed[key] = !state.revealed[key];
+  const box = document.getElementById('ans_' + key);
+  box.classList.toggle('show', state.revealed[key]);
+  btn.classList.toggle('revealed', state.revealed[key]);
+  btn.innerHTML = state.revealed[key]
+    ? '<i class="ti ti-eye-off" style="font-size:12px;margin-right:4px" aria-hidden="true"></i> Ocultar resposta'
+    : '<i class="ti ti-eye" style="font-size:12px;margin-right:4px" aria-hidden="true"></i> Ver resposta';
+}
+
+function goBack() {
+  state.currentTopic = null;
+  document.getElementById('screen-cases').classList.remove('active');
+  document.getElementById('screen-topics').classList.add('active');
+}
+
+function renderQuiz() {
+  if(state.quizIdx >= QUIZ_QUESTIONS.length) {
+    renderQuizEnd();
+    return;
+  }
+  const q = QUIZ_QUESTIONS[state.quizIdx];
+  const el = document.getElementById('screen-quiz');
+  const pct = Math.round((state.quizIdx / QUIZ_QUESTIONS.length) * 100);
+  el.innerHTML = `
+    <div class="progress-ring">
+      <span style="font-size:12px;color:var(--color-text-secondary);white-space:nowrap">${state.quizIdx+1} / ${QUIZ_QUESTIONS.length}</span>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${pct}%;background:var(--blue)"></div></div>
+      <span class="progress-label">${state.quizScore}✓</span>
+    </div>
+    <div class="exam-card">
+      <div style="font-size:10px;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--color-text-secondary);margin-bottom:8px">${q.topic}</div>
+      <div class="exam-q">${q.q}</div>
+      ${q.opts.map((o,i) => `
+        <button class="option-btn" onclick="answerQuiz(${i}, this)" id="opt_${i}">
+          <span class="option-letter">${'ABCD'[i]}</span>${o}
+        </button>
+      `).join('')}
+      <div class="feedback-box" id="qfeedback"></div>
+    </div>
+    <div style="height:1rem"></div>
+  `;
+  state.quizAnswered = false;
+}
+
+function answerQuiz(chosen, btn) {
+  if(state.quizAnswered) return;
+  state.quizAnswered = true;
+  state.quizTotal++;
+  const q = QUIZ_QUESTIONS[state.quizIdx];
+  const correct = chosen === q.ans;
+  if(correct) {
+    state.quizScore++;
+    state.stats.correct++;
+    document.getElementById('stat-correct').textContent = state.stats.correct;
+  }
+  document.querySelectorAll('.option-btn').forEach((b,i) => {
+    b.disabled = true;
+    if(i === q.ans) b.classList.add('correct');
+    else if(i === chosen && !correct) b.classList.add('wrong');
+  });
+  const fb = document.getElementById('qfeedback');
+  fb.className = 'feedback-box show ' + (correct ? 'correct' : 'wrong');
+  fb.innerHTML = (correct ? '<strong>Correto!</strong> ' : '<strong>Incorreto.</strong> ') + q.exp;
+  setTimeout(() => {
+    state.quizIdx++;
+    renderQuiz();
+  }, 2800);
+}
+
+function renderQuizEnd() {
+  const pct = Math.round((state.quizScore / QUIZ_QUESTIONS.length) * 100);
+  const msg = pct >= 80 ? 'Excelente desempenho!' : pct >= 60 ? 'Bom resultado!' : 'Continue praticando!';
+  const el = document.getElementById('screen-quiz');
+  el.innerHTML = `
+    <div class="case-card" style="text-align:center;padding:2rem 1rem">
+      <div style="font-size:48px;margin-bottom:12px">${pct >= 80 ? '🏆' : pct >= 60 ? '📚' : '💪'}</div>
+      <div style="font-size:24px;font-weight:600;font-family:'IBM Plex Mono',monospace;color:var(--blue)">${pct}%</div>
+      <div style="font-size:14px;color:var(--color-text-secondary);margin-top:4px">${state.quizScore} de ${QUIZ_QUESTIONS.length} corretas</div>
+      <div style="margin-top:12px;font-size:15px;font-weight:500">${msg}</div>
+      <button onclick="restartQuiz()" style="margin-top:1.5rem;padding:10px 24px;border:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary);border-radius:20px;cursor:pointer;font-family:'Sora',sans-serif;font-size:13px;font-weight:500;color:var(--color-text-primary)">Reiniciar quiz</button>
+    </div>
+  `;
+}
+
+function restartQuiz() {
+  state.quizIdx = 0;
+  state.quizScore = 0;
+  state.quizTotal = 0;
+  state.quizAnswered = false;
+  renderQuiz();
+}
+
+renderTopics();
+</script>
